@@ -11,10 +11,12 @@ All notable changes to `szabrob/laravel-billingo` are documented in this file. R
 ### Changed
 
 - **Breaking:** enum values that are not part of the Billingo API spec no longer throw `CannotCastEnum` when building response objects: nullable enum properties become `null` and unknown items of enum lists (e.g. `SubscriptionData::$features`) are left out, so new values introduced by Billingo do not break reading responses. Required enum properties still throw
+- **Breaking:** the optional filter is now the first parameter of every `list()` method, matching `documents()` and `spendings()` and the `lazy()` methods: `partners()->list(?string $query, int $page, int $perPage)`, `products()->list(?string $query, int $page, int $perPage)` and `documentBlocks()->list(?DocumentBlockType $type, int $page, int $perPage)`
 
 ### Upgrading from v0.3.0
 
 - Code that caught `Spatie\LaravelData\Exceptions\CannotCastEnum` to detect unknown values should register `Billingo::handleUnknownEnumValuesUsing()` instead
+- Calls of `partners()->list()`, `products()->list()` or `documentBlocks()->list()` with positional arguments (e.g. `list(2, 50)`) must pass the filter first or use named arguments: `list(page: 2, perPage: 50)`
 
 ## [v0.3.0](https://github.com/szabrob/laravel-billingo/compare/v0.2.0...v0.3.0) - 2026-11-10
 

@@ -13,7 +13,7 @@ final class Products extends Resource
     /**
      * @return PaginatedResponse<ProductData>
      */
-    public function list(int $page = 1, int $perPage = 25, ?string $query = null): PaginatedResponse
+    public function list(?string $query = null, int $page = 1, int $perPage = 25): PaginatedResponse
     {
         $response = $this->connector->get('products', array_filter([
             'page' => $page,
@@ -29,7 +29,7 @@ final class Products extends Resource
      */
     public function lazy(?string $query = null, int $perPage = 100): LazyCollection
     {
-        return $this->lazily(fn (int $page): PaginatedResponse => $this->list($page, $perPage, $query));
+        return $this->lazily(fn (int $page): PaginatedResponse => $this->list($query, $page, $perPage));
     }
 
     public function get(int $id): ProductData

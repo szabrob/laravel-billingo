@@ -135,7 +135,7 @@ Billingo::partners()->delete($partner->id);
 
 ### Listing and pagination
 
-List methods return a single page as `Szabrob\LaravelBillingo\Support\PaginatedResponse`. Use `lazy()` to iterate over every page as a `LazyCollection`:
+List methods return a single page as `Szabrob\LaravelBillingo\Support\PaginatedResponse`. Use `lazy()` to iterate over every page as a `LazyCollection`. Both take the optional filter first (a search query, a document block type or a filter Data object), followed by `page` and `perPage` (`lazy()` only takes `perPage`, default `100`):
 
 ```php
 use Szabrob\LaravelBillingo\Data\Documents\DocumentFilterData;

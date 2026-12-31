@@ -15,7 +15,7 @@ final class DocumentBlocks extends Resource
     /**
      * @return PaginatedResponse<DocumentBlockData>
      */
-    public function list(int $page = 1, int $perPage = 25, ?DocumentBlockType $type = null): PaginatedResponse
+    public function list(?DocumentBlockType $type = null, int $page = 1, int $perPage = 25): PaginatedResponse
     {
         $response = $this->connector->get('document-blocks', array_filter([
             'page' => $page,
@@ -31,7 +31,7 @@ final class DocumentBlocks extends Resource
      */
     public function lazy(?DocumentBlockType $type = null, int $perPage = 100): LazyCollection
     {
-        return $this->lazily(fn (int $page): PaginatedResponse => $this->list($page, $perPage, $type));
+        return $this->lazily(fn (int $page): PaginatedResponse => $this->list($type, $page, $perPage));
     }
 
     public function create(CreateDocumentBlockData $documentBlock): void
