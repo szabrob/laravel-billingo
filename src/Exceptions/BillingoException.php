@@ -19,6 +19,9 @@ class BillingoException extends RuntimeException
         parent::__construct($message, $code, $previous);
     }
 
+    /**
+     * @internal
+     */
     public static function fromResponse(Response $response): self
     {
         $message = self::messageFrom($response);
@@ -30,6 +33,9 @@ class BillingoException extends RuntimeException
         };
     }
 
+    /**
+     * @internal
+     */
     public static function missingApiKey(): self
     {
         return new self('The Billingo API key is not configured. Set BILLINGO_API_KEY or call Billingo::withApiKey().');

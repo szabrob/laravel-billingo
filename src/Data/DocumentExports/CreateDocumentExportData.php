@@ -17,7 +17,7 @@ use Szabrob\LaravelBillingo\Enums\DocumentExportType;
 use Szabrob\LaravelBillingo\Enums\PaymentMethod;
 
 #[MapName(SnakeCaseMapper::class)]
-class CreateDocumentExportData extends BillingoData
+final class CreateDocumentExportData extends BillingoData
 {
     public function __construct(
         public DocumentExportQueryType $queryType,

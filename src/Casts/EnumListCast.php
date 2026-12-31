@@ -17,6 +17,8 @@ use Szabrob\LaravelBillingo\Support\UnknownEnumValues;
  * Casts a list of raw values to backed enum cases and back, independent of the
  * host application's laravel-data iterable casting setting. Values that are not
  * part of the Billingo API spec are left out.
+ *
+ * @internal
  */
 final class EnumListCast implements Cast, Transformer
 {

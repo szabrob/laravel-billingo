@@ -18,7 +18,7 @@ use Szabrob\LaravelBillingo\Enums\PaymentStatus;
  * Query filters for listing documents.
  */
 #[MapName(SnakeCaseMapper::class)]
-class DocumentFilterData extends BillingoData
+final class DocumentFilterData extends BillingoData
 {
     public function __construct(
         public ?int $blockId = null,

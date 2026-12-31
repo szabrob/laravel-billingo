@@ -13,7 +13,7 @@ use Szabrob\LaravelBillingo\Data\BillingoData;
 use Szabrob\LaravelBillingo\Enums\PaymentMethod;
 
 #[MapName(SnakeCaseMapper::class)]
-class CreateModificationDocumentData extends BillingoData
+final class CreateModificationDocumentData extends BillingoData
 {
     /**
      * @param  array<int, ProductItemData|CustomItemData>|null  $items

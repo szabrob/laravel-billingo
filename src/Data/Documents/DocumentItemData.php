@@ -11,7 +11,7 @@ use Szabrob\LaravelBillingo\Enums\Entitlement;
 use Szabrob\LaravelBillingo\Enums\Vat;
 
 #[MapName(SnakeCaseMapper::class)]
-class DocumentItemData extends BillingoData
+final class DocumentItemData extends BillingoData
 {
     public function __construct(
         public ?int $productId = null,

@@ -12,7 +12,7 @@ use Szabrob\LaravelBillingo\Data\Shared\AddressData;
 use Szabrob\LaravelBillingo\Enums\PartnerTaxType;
 
 #[MapName(SnakeCaseMapper::class)]
-class DocumentPartnerData extends BillingoData
+final class DocumentPartnerData extends BillingoData
 {
     /**
      * @param  array<int, string>|null  $emails

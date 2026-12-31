@@ -21,7 +21,7 @@ use Szabrob\LaravelBillingo\Enums\SpendingSource;
  * Query filters for listing spendings.
  */
 #[MapName(SnakeCaseMapper::class)]
-class SpendingFilterData extends BillingoData
+final class SpendingFilterData extends BillingoData
 {
     public function __construct(
         #[MapName('q')]

@@ -15,7 +15,7 @@ use Szabrob\LaravelBillingo\Enums\PaymentMethod;
 use Szabrob\LaravelBillingo\Enums\SpendingCategory;
 
 #[MapName(SnakeCaseMapper::class)]
-class SpendingData extends BillingoData
+final class SpendingData extends BillingoData
 {
     /**
      * @param  array<int, SpendingItemData>|null  $items

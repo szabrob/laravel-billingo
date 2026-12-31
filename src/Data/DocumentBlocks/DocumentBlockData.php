@@ -10,7 +10,7 @@ use Szabrob\LaravelBillingo\Data\BillingoData;
 use Szabrob\LaravelBillingo\Enums\DocumentBlockType;
 
 #[MapName(SnakeCaseMapper::class)]
-class DocumentBlockData extends BillingoData
+final class DocumentBlockData extends BillingoData
 {
     public function __construct(
         public ?int $id = null,

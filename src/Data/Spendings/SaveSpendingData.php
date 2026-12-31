@@ -15,7 +15,7 @@ use Szabrob\LaravelBillingo\Enums\PaymentMethod;
 use Szabrob\LaravelBillingo\Enums\SpendingCategory;
 
 #[MapName(SnakeCaseMapper::class)]
-class SaveSpendingData extends BillingoData
+final class SaveSpendingData extends BillingoData
 {
     /**
      * The API spec (3.0.15) marks the invoice number, dates and conversion rate as optional,

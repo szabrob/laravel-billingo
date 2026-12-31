@@ -11,7 +11,7 @@ use Szabrob\LaravelBillingo\Data\Shared\AddressData;
 use Szabrob\LaravelBillingo\Enums\ShippingMode;
 
 #[MapName(SnakeCaseMapper::class)]
-class PartnerShippingData extends BillingoData
+final class PartnerShippingData extends BillingoData
 {
     public function __construct(
         public ?bool $match = null,

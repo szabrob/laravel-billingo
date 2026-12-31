@@ -9,7 +9,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Szabrob\LaravelBillingo\Data\BillingoData;
 
 #[MapName(SnakeCaseMapper::class)]
-class OnlineSzamlaStatusData extends BillingoData
+final class OnlineSzamlaStatusData extends BillingoData
 {
     /**
      * @param  array<int, OnlineSzamlaMessageData>|null  $messages

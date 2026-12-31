@@ -14,7 +14,7 @@ use Szabrob\LaravelBillingo\Enums\DocumentLanguage;
 use Szabrob\LaravelBillingo\Enums\PaymentMethod;
 
 #[MapName(SnakeCaseMapper::class)]
-class PartnerBillingSettingsData extends BillingoData
+final class PartnerBillingSettingsData extends BillingoData
 {
     public function __construct(
         public ?PaymentMethod $paymentMethod = null,

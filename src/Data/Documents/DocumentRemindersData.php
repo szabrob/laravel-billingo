@@ -9,7 +9,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Szabrob\LaravelBillingo\Data\BillingoData;
 
 #[MapName(SnakeCaseMapper::class)]
-class DocumentRemindersData extends BillingoData
+final class DocumentRemindersData extends BillingoData
 {
     /**
      * @param  array<int, SentReminderData>|null  $sentReminders

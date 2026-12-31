@@ -9,8 +9,11 @@ use Illuminate\Http\Client\ConnectionException;
 /**
  * Thrown when the Billingo API cannot be reached (DNS failure, connection refused, timeout, ...).
  */
-class ConnectionFailedException extends BillingoException
+final class ConnectionFailedException extends BillingoException
 {
+    /**
+     * @internal
+     */
     public static function fromConnectionException(ConnectionException $exception): self
     {
         return new self('Could not connect to the Billingo API: '.$exception->getMessage(), previous: $exception);

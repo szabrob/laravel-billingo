@@ -15,6 +15,8 @@ use Szabrob\LaravelBillingo\Data\BillingoData;
 
 /**
  * Casts Billingo date strings to CarbonImmutable and formats them back for API payloads.
+ *
+ * @internal
  */
 final class DateCast implements Cast, Transformer
 {

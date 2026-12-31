@@ -6,7 +6,7 @@ namespace Szabrob\LaravelBillingo\Exceptions;
 
 use Illuminate\Http\Client\Response;
 
-class RateLimitException extends BillingoException
+final class RateLimitException extends BillingoException
 {
     public function __construct(string $message, Response $response)
     {

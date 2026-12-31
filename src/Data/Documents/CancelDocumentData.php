@@ -9,7 +9,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Szabrob\LaravelBillingo\Data\BillingoData;
 
 #[MapName(SnakeCaseMapper::class)]
-class CancelDocumentData extends BillingoData
+final class CancelDocumentData extends BillingoData
 {
     public function __construct(
         public ?string $cancellationReason = null,

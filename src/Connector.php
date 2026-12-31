@@ -15,6 +15,8 @@ use Throwable;
 
 /**
  * Sends authenticated requests to the Billingo API v3.
+ *
+ * @internal
  */
 final class Connector
 {

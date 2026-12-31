@@ -9,7 +9,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Szabrob\LaravelBillingo\Data\BillingoData;
 
 #[MapName(SnakeCaseMapper::class)]
-class TaxpayerAddressData extends BillingoData
+final class TaxpayerAddressData extends BillingoData
 {
     public function __construct(
         public ?string $type = null,

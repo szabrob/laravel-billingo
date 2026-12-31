@@ -126,6 +126,16 @@ it('fakes clients created with another api key', function () {
     BillingoFacade::assertSent('GET utils/time', fn (Request $request): bool => $request->hasHeader('X-API-KEY', 'other-key'));
 });
 
+it('fakes clients created with the constructor that use the configured base url', function () {
+    BillingoFacade::fake(['utils/time' => ['epoch' => 9]]);
+
+    $client = new Billingo(apiKey: 'own-key', baseUrl: 'https://api.billingo.hu/v3', timeout: 120);
+
+    expect($client->utils()->serverTime()->epoch)->toBe(9);
+
+    BillingoFacade::assertSent('GET utils/time', fn (Request $request): bool => $request->hasHeader('X-API-KEY', 'own-key'));
+});
+
 it('asserts sent requests by endpoint and payload', function () {
     BillingoFacade::fake();
 

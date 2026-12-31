@@ -10,7 +10,7 @@ use Szabrob\LaravelBillingo\Data\BillingoData;
 use Szabrob\LaravelBillingo\Data\Shared\AddressData;
 
 #[MapName(SnakeCaseMapper::class)]
-class SpendingPartnerData extends BillingoData
+final class SpendingPartnerData extends BillingoData
 {
     public function __construct(
         public ?int $id = null,

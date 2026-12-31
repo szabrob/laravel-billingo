@@ -12,7 +12,7 @@ use Szabrob\LaravelBillingo\Enums\Entitlement;
 use Szabrob\LaravelBillingo\Enums\Vat;
 
 #[MapName(SnakeCaseMapper::class)]
-class ProductData extends BillingoData
+final class ProductData extends BillingoData
 {
     public function __construct(
         public string $name,

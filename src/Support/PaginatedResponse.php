@@ -20,6 +20,8 @@ use Szabrob\LaravelBillingo\Data\BillingoData;
 final readonly class PaginatedResponse implements Countable, IteratorAggregate
 {
     /**
+     * @internal
+     *
      * @param  Collection<int, TData>  $data
      */
     public function __construct(
@@ -31,6 +33,8 @@ final readonly class PaginatedResponse implements Countable, IteratorAggregate
     ) {}
 
     /**
+     * @internal
+     *
      * @template T of BillingoData
      *
      * @param  array<array-key, mixed>  $payload

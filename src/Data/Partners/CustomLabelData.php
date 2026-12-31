@@ -9,7 +9,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Szabrob\LaravelBillingo\Data\BillingoData;
 
 #[MapName(SnakeCaseMapper::class)]
-class CustomLabelData extends BillingoData
+final class CustomLabelData extends BillingoData
 {
     public function __construct(
         public ?string $label = null,

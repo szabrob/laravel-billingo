@@ -12,7 +12,7 @@ use Szabrob\LaravelBillingo\Enums\DocumentType;
 use Szabrob\LaravelBillingo\Enums\PaymentMethod;
 
 #[MapName(SnakeCaseMapper::class)]
-class CreateReceiptData extends BillingoData
+final class CreateReceiptData extends BillingoData
 {
     /**
      * The API spec (3.0.15) marks "electronic" as optional, but the Billingo API rejects receipts without it.

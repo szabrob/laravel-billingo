@@ -13,7 +13,7 @@ use Szabrob\LaravelBillingo\Enums\OnlinePayment;
 use Szabrob\LaravelBillingo\Enums\Round;
 
 #[MapName(SnakeCaseMapper::class)]
-class DocumentSettingsData extends BillingoData
+final class DocumentSettingsData extends BillingoData
 {
     public function __construct(
         public ?bool $mediatedService = null,

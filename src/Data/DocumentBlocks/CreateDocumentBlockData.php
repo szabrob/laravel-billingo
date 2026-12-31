@@ -12,7 +12,7 @@ use Szabrob\LaravelBillingo\Enums\FinancialFulfillmentHighlight;
 use Szabrob\LaravelBillingo\Enums\InvoiceNumberFormat;
 
 #[MapName(SnakeCaseMapper::class)]
-class CreateDocumentBlockData extends BillingoData
+final class CreateDocumentBlockData extends BillingoData
 {
     public function __construct(
         public ?string $name = null,

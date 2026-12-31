@@ -12,11 +12,18 @@ All notable changes to `szabrob/laravel-billingo` are documented in this file. R
 
 - **Breaking:** enum values that are not part of the Billingo API spec no longer throw `CannotCastEnum` when building response objects: nullable enum properties become `null` and unknown items of enum lists (e.g. `SubscriptionData::$features`) are left out, so new values introduced by Billingo do not break reading responses. Required enum properties still throw
 - **Breaking:** the optional filter is now the first parameter of every `list()` method, matching `documents()` and `spendings()` and the `lazy()` methods: `partners()->list(?string $query, int $page, int $perPage)`, `products()->list(?string $query, int $page, int $perPage)` and `documentBlocks()->list(?DocumentBlockType $type, int $page, int $perPage)`
+- **Breaking:** the Data classes, the specific exceptions (`ValidationException`, `RateLimitException`, `DocumentNotReadyException`, `ConnectionFailedException`) and the `CheckCommand` class are now `final`
+- The public API is defined in the new "Backward compatibility" README section; `Connector`, the casts, the resource and `PaginatedResponse` constructors, `BillingoFake::__construct()` and the exception factory methods are marked `@internal`
+
+### Documentation
+
+- Creating a `Billingo` client with the constructor for other settings, e.g. a longer timeout
 
 ### Upgrading from v0.3.0
 
 - Code that caught `Spatie\LaravelData\Exceptions\CannotCastEnum` to detect unknown values should register `Billingo::handleUnknownEnumValuesUsing()` instead
 - Calls of `partners()->list()`, `products()->list()` or `documentBlocks()->list()` with positional arguments (e.g. `list(2, 50)`) must pass the filter first or use named arguments: `list(page: 2, perPage: 50)`
+- Classes extending a package Data class or exception must use composition instead, e.g. wrap or map the Data object in your own class
 
 ## [v0.3.0](https://github.com/szabrob/laravel-billingo/compare/v0.2.0...v0.3.0) - 2026-11-10
 

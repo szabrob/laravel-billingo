@@ -9,7 +9,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Szabrob\LaravelBillingo\Data\BillingoData;
 
 #[MapName(SnakeCaseMapper::class)]
-class SendDocumentData extends BillingoData
+final class SendDocumentData extends BillingoData
 {
     /**
      * @param  array<int, string>|null  $emails

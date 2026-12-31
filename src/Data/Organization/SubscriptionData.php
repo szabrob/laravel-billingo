@@ -14,7 +14,7 @@ use Szabrob\LaravelBillingo\Data\BillingoData;
 use Szabrob\LaravelBillingo\Enums\Feature;
 
 #[MapName(SnakeCaseMapper::class)]
-class SubscriptionData extends BillingoData
+final class SubscriptionData extends BillingoData
 {
     /**
      * @param  array<int, Feature>|null  $features

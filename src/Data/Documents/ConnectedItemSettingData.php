@@ -9,7 +9,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Szabrob\LaravelBillingo\Data\BillingoData;
 
 #[MapName(SnakeCaseMapper::class)]
-class ConnectedItemSettingData extends BillingoData
+final class ConnectedItemSettingData extends BillingoData
 {
     public function __construct(
         public ?bool $applyQuantity = null,

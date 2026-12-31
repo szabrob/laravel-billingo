@@ -9,7 +9,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Szabrob\LaravelBillingo\Data\BillingoData;
 
 #[MapName(SnakeCaseMapper::class)]
-class ProductItemData extends BillingoData
+final class ProductItemData extends BillingoData
 {
     public function __construct(
         public int $productId,

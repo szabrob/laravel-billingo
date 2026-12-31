@@ -13,7 +13,7 @@ use Szabrob\LaravelBillingo\Data\BillingoData;
 use Szabrob\LaravelBillingo\Enums\ConsignmentStatus;
 
 #[MapName(SnakeCaseMapper::class)]
-class PostalReminderData extends BillingoData
+final class PostalReminderData extends BillingoData
 {
     public function __construct(
         public ?ConsignmentStatus $status = null,

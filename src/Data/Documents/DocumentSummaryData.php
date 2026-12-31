@@ -9,7 +9,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Szabrob\LaravelBillingo\Data\BillingoData;
 
 #[MapName(SnakeCaseMapper::class)]
-class DocumentSummaryData extends BillingoData
+final class DocumentSummaryData extends BillingoData
 {
     /**
      * @param  array<int, VatRateSummaryData>|null  $vatRateSummary

@@ -9,7 +9,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Szabrob\LaravelBillingo\Data\BillingoData;
 
 #[MapName(SnakeCaseMapper::class)]
-class PublicUrlData extends BillingoData
+final class PublicUrlData extends BillingoData
 {
     public function __construct(
         public ?string $publicUrl = null,

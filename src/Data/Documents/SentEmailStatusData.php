@@ -13,7 +13,7 @@ use Szabrob\LaravelBillingo\Data\BillingoData;
 use Szabrob\LaravelBillingo\Enums\SentEmailStatus;
 
 #[MapName(SnakeCaseMapper::class)]
-class SentEmailStatusData extends BillingoData
+final class SentEmailStatusData extends BillingoData
 {
     public function __construct(
         public ?SentEmailStatus $status = null,

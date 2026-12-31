@@ -12,7 +12,7 @@ use Szabrob\LaravelBillingo\Enums\UnitPriceType;
 use Szabrob\LaravelBillingo\Enums\Vat;
 
 #[MapName(SnakeCaseMapper::class)]
-class CustomItemData extends BillingoData
+final class CustomItemData extends BillingoData
 {
     public function __construct(
         public string $name,

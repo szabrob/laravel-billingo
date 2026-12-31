@@ -9,7 +9,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Szabrob\LaravelBillingo\Data\BillingoData;
 
 #[MapName(SnakeCaseMapper::class)]
-class InstantPaymentRequestData extends BillingoData
+final class InstantPaymentRequestData extends BillingoData
 {
     public function __construct(
         public ?string $debtorBankAccount = null,

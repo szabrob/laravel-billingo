@@ -9,7 +9,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Szabrob\LaravelBillingo\Data\BillingoData;
 
 #[MapName(SnakeCaseMapper::class)]
-class PartnerGiroSettingsData extends BillingoData
+final class PartnerGiroSettingsData extends BillingoData
 {
     public function __construct(
         public ?bool $giroDefaultSettings = null,

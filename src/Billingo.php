@@ -19,8 +19,22 @@ use Szabrob\LaravelBillingo\Resources\Spendings;
 use Szabrob\LaravelBillingo\Resources\Utils;
 use Szabrob\LaravelBillingo\Support\UnknownEnumValues;
 
+/**
+ * The Billingo API v3 client.
+ *
+ * Resolve it from the container (or use the Billingo facade) to get the configured client, or create one
+ * with the constructor for different settings. Extending this class is not covered by the backward
+ * compatibility promise.
+ */
 class Billingo
 {
+    /**
+     * @param  string|null  $apiKey  The Billingo API v3 key.
+     * @param  string  $baseUrl  The Billingo API base URL.
+     * @param  int  $timeout  The request timeout in seconds.
+     * @param  int  $retries  The number of retries of rate limited (HTTP 429) requests.
+     * @param  int  $maxRetryDelay  The longest Retry-After delay in seconds that is still retried.
+     */
     public function __construct(
         protected ?string $apiKey,
         protected string $baseUrl = 'https://api.billingo.hu/v3',
@@ -109,6 +123,9 @@ class Billingo
         return new Utils($this->connector());
     }
 
+    /**
+     * @internal
+     */
     protected function connector(): Connector
     {
         return new Connector($this->apiKey, $this->baseUrl, $this->timeout, $this->retries, $this->maxRetryDelay);

@@ -7,7 +7,7 @@ namespace Szabrob\LaravelBillingo\Exceptions;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Str;
 
-class ValidationException extends BillingoException
+final class ValidationException extends BillingoException
 {
     public function __construct(string $message, Response $response)
     {

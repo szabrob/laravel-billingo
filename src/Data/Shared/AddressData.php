@@ -10,7 +10,7 @@ use Szabrob\LaravelBillingo\Data\BillingoData;
 use Szabrob\LaravelBillingo\Enums\Country;
 
 #[MapName(SnakeCaseMapper::class)]
-class AddressData extends BillingoData
+final class AddressData extends BillingoData
 {
     public function __construct(
         public Country $countryCode,

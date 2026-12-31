@@ -10,7 +10,7 @@ use Szabrob\LaravelBillingo\Data\BillingoData;
 use Szabrob\LaravelBillingo\Enums\TaxNumberCheckResult;
 
 #[MapName(SnakeCaseMapper::class)]
-class TaxNumberCheckData extends BillingoData
+final class TaxNumberCheckData extends BillingoData
 {
     /**
      * @param  array<int, TaxpayerAddressData>|null  $addresses

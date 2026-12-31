@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Szabrob\LaravelBillingo\Data\BillingoData;
+use Szabrob\LaravelBillingo\Exceptions\BillingoException;
 use Szabrob\LaravelBillingo\Resources\Resource;
 
 arch()->preset()->php();
@@ -34,3 +35,21 @@ arch('resources are final and extend the base resource')
     ->toExtend(Resource::class)
     ->toBeFinal()
     ->ignoring(Resource::class);
+
+arch('data objects are final')
+    ->expect('Szabrob\LaravelBillingo\Data')
+    ->classes()
+    ->toBeFinal()
+    ->ignoring(BillingoData::class);
+
+arch('specific exceptions are final')
+    ->expect('Szabrob\LaravelBillingo\Exceptions')
+    ->classes()
+    ->toExtend(BillingoException::class)
+    ->toBeFinal()
+    ->ignoring(BillingoException::class);
+
+arch('casts are final')
+    ->expect('Szabrob\LaravelBillingo\Casts')
+    ->classes()
+    ->toBeFinal();

@@ -12,7 +12,7 @@ use Szabrob\LaravelBillingo\Casts\DateCast;
 use Szabrob\LaravelBillingo\Data\BillingoData;
 
 #[MapName(SnakeCaseMapper::class)]
-class UpcomingReminderData extends BillingoData
+final class UpcomingReminderData extends BillingoData
 {
     /**
      * @param  array<int, string>|null  $emails

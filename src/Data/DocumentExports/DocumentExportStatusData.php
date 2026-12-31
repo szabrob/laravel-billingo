@@ -10,7 +10,7 @@ use Szabrob\LaravelBillingo\Data\BillingoData;
 use Szabrob\LaravelBillingo\Enums\DocumentExportState;
 
 #[MapName(SnakeCaseMapper::class)]
-class DocumentExportStatusData extends BillingoData
+final class DocumentExportStatusData extends BillingoData
 {
     public function __construct(
         public ?string $id = null,

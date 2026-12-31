@@ -10,7 +10,7 @@ use Szabrob\LaravelBillingo\Data\BillingoData;
 use Szabrob\LaravelBillingo\Enums\Currency;
 
 #[MapName(SnakeCaseMapper::class)]
-class BankAccountData extends BillingoData
+final class BankAccountData extends BillingoData
 {
     public function __construct(
         public string $name,

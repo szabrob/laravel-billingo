@@ -10,7 +10,7 @@ use Szabrob\LaravelBillingo\Data\BillingoData;
 use Szabrob\LaravelBillingo\Enums\DiscountType;
 
 #[MapName(SnakeCaseMapper::class)]
-class DiscountData extends BillingoData
+final class DiscountData extends BillingoData
 {
     public function __construct(
         public ?DiscountType $type = null,

@@ -9,7 +9,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Szabrob\LaravelBillingo\Data\BillingoData;
 
 #[MapName(SnakeCaseMapper::class)]
-class OnlineSzamlaMessageData extends BillingoData
+final class OnlineSzamlaMessageData extends BillingoData
 {
     public function __construct(
         public ?string $validationResultCode = null,

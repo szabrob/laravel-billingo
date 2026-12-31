@@ -9,7 +9,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Szabrob\LaravelBillingo\Data\BillingoData;
 
 #[MapName(SnakeCaseMapper::class)]
-class VatRateSummaryData extends BillingoData
+final class VatRateSummaryData extends BillingoData
 {
     public function __construct(
         public ?string $vatName = null,

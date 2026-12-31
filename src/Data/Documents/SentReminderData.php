@@ -13,7 +13,7 @@ use Szabrob\LaravelBillingo\Data\BillingoData;
 use Szabrob\LaravelBillingo\Enums\EmailType;
 
 #[MapName(SnakeCaseMapper::class)]
-class SentReminderData extends BillingoData
+final class SentReminderData extends BillingoData
 {
     /**
      * @param  array<int, string>|null  $recipients

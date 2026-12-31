@@ -23,7 +23,7 @@ use Szabrob\LaravelBillingo\Enums\PaymentMethod;
 use Szabrob\LaravelBillingo\Enums\PaymentStatus;
 
 #[MapName(SnakeCaseMapper::class)]
-class DocumentData extends BillingoData
+final class DocumentData extends BillingoData
 {
     /**
      * @param  array<int, string>|null  $tags

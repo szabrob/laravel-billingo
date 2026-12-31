@@ -31,6 +31,8 @@ final class BillingoFake extends Billingo
     private array $responses = [];
 
     /**
+     * @internal Use Billingo::fake() to create a fake.
+     *
      * @param  array<string, mixed>  $responses
      */
     public function __construct(Billingo $billingo, array $responses = [])

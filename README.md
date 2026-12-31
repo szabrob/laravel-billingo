@@ -176,6 +176,24 @@ To work with multiple Billingo accounts, switch the key at runtime. The configur
 Billingo::withApiKey($company->billingo_api_key)->documents()->list();
 ```
 
+To use other settings as well (e.g. a longer timeout for exports), create a client yourself:
+
+```php
+use Szabrob\LaravelBillingo\Billingo as BillingoClient;
+
+$client = new BillingoClient(
+    apiKey: $company->billingo_api_key,
+    baseUrl: 'https://api.billingo.hu/v3',
+    timeout: 120,
+    retries: 2,       // retries of rate limited (HTTP 429) requests
+    maxRetryDelay: 10, // the longest Retry-After delay in seconds that is still retried
+);
+
+$client->documentExports()->download($exportId);
+```
+
+`Billingo::fake()` answers the requests of such clients too, as long as they use the configured `base_url`.
+
 ### Error handling
 
 Failed requests, including network errors, throw a `Szabrob\LaravelBillingo\Exceptions\BillingoException` (the HTTP response is available as `$exception->response`). More specific subclasses are thrown for some cases:
@@ -514,6 +532,22 @@ if (Billingo::documentExports()->poll($exportId)->state === DocumentExportState:
     Storage::put('exports/last-month.xlsx', Billingo::documentExports()->download($exportId));
 }
 ```
+
+## Backward compatibility
+
+Releases follow [Semantic Versioning](https://semver.org/). The public API covered by this promise is:
+
+- the `Billingo` facade and the `Szabrob\LaravelBillingo\Billingo` client: its constructor (use named arguments), `withApiKey()`, `handleUnknownEnumValuesUsing()` and the resource methods (`documents()`, `partners()`, …)
+- the public methods of the resources, the `PaginatedResponse` properties and methods, and the `Billingo::fake()` testing API
+- the Data classes in `Szabrob\LaravelBillingo\Data` (constructor parameters, properties and `toPayload()`), the enums in `Szabrob\LaravelBillingo\Enums`, and the exceptions in `Szabrob\LaravelBillingo\Exceptions`
+- the configuration keys, the `laravel-billingo-config` publish tag and the `billingo:check` command
+
+Not covered:
+
+- anything marked `@internal`, such as `Connector`, the casts, the resource and `PaginatedResponse` constructors and the exception factory methods
+- extending the classes: Data classes, resources and exception subclasses are `final`, and subclasses of `Billingo` may break in minor releases
+- the order of optional parameters: use named arguments for everything after the first parameter
+- new enum cases and new optional Data properties added in minor releases, when Billingo adds them to its API
 
 ## Changelog
 

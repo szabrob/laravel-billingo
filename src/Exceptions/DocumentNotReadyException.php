@@ -9,7 +9,7 @@ use Illuminate\Http\Client\Response;
 /**
  * Thrown when Billingo has not generated the requested document PDF yet (HTTP 202).
  */
-class DocumentNotReadyException extends BillingoException
+final class DocumentNotReadyException extends BillingoException
 {
     public function __construct(int $documentId, Response $response)
     {

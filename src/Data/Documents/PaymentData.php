@@ -13,7 +13,7 @@ use Szabrob\LaravelBillingo\Data\BillingoData;
 use Szabrob\LaravelBillingo\Enums\PaymentMethod;
 
 #[MapName(SnakeCaseMapper::class)]
-class PaymentData extends BillingoData
+final class PaymentData extends BillingoData
 {
     public function __construct(
         #[WithCastAndTransformer(DateCast::class)]

@@ -9,7 +9,10 @@ use Szabrob\LaravelBillingo\Billingo;
 use Szabrob\LaravelBillingo\Enums\Feature;
 use Szabrob\LaravelBillingo\Exceptions\BillingoException;
 
-class CheckCommand extends Command
+/**
+ * @internal The `billingo:check` signature and options are the public API, not this class.
+ */
+final class CheckCommand extends Command
 {
     /**
      * The command signature.

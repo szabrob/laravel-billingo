@@ -9,7 +9,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Szabrob\LaravelBillingo\Data\BillingoData;
 
 #[MapName(SnakeCaseMapper::class)]
-class LedgerNumberData extends BillingoData
+final class LedgerNumberData extends BillingoData
 {
     public function __construct(
         public ?string $bevetel = null,

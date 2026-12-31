@@ -9,7 +9,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Szabrob\LaravelBillingo\Data\BillingoData;
 
 #[MapName(SnakeCaseMapper::class)]
-class ServerTimeData extends BillingoData
+final class ServerTimeData extends BillingoData
 {
     public function __construct(
         public ?int $epoch = null,

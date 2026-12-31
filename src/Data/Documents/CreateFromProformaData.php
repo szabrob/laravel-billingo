@@ -14,7 +14,7 @@ use Szabrob\LaravelBillingo\Enums\DocumentFormat;
 use Szabrob\LaravelBillingo\Enums\DocumentType;
 
 #[MapName(SnakeCaseMapper::class)]
-class CreateFromProformaData extends BillingoData
+final class CreateFromProformaData extends BillingoData
 {
     public function __construct(
         public ?DocumentType $documentType = null,

@@ -13,7 +13,7 @@ use Szabrob\LaravelBillingo\Data\BillingoData;
 use Szabrob\LaravelBillingo\Enums\Currency;
 
 #[MapName(SnakeCaseMapper::class)]
-class ConversionRateData extends BillingoData
+final class ConversionRateData extends BillingoData
 {
     public function __construct(
         public ?Currency $fromCurrency = null,

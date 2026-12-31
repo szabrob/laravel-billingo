@@ -10,7 +10,7 @@ use Szabrob\LaravelBillingo\Data\BillingoData;
 use Szabrob\LaravelBillingo\Enums\ReceiptVat;
 
 #[MapName(SnakeCaseMapper::class)]
-class ReceiptCustomItemData extends BillingoData
+final class ReceiptCustomItemData extends BillingoData
 {
     public function __construct(
         public float $unitPrice,
