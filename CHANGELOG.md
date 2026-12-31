@@ -33,6 +33,7 @@ All notable changes to `szabrob/laravel-billingo` are documented in this file. R
 
 - New "Logging and monitoring" README section: logging Billingo requests with the HTTP client events, Telescope, grouping requests in Pulse
 - New "Keeping the API key secret" README section
+- README examples for products, `partners()->guess()`, spendings, bank accounts, creating document blocks, product stock and converting legacy IDs
 - The bank sync endpoints of the Billingo API are a preview and not supported yet
 - New "Amounts" README section: amounts stay `float`s as in the Billingo API; how to do arithmetic on them and pass Eloquent `decimal` values
 - Partners, products and bank accounts use the same Data class for requests and responses; a fetched object can be modified and passed to `update()`

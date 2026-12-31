@@ -137,7 +137,136 @@ Billingo::partners()->update($partner->id, $partner);
 Billingo::partners()->delete($partner->id);
 ```
 
+`guess()` returns the partner matching the given details, and creates it when Billingo finds none, e.g. to avoid duplicate partners for returning webshop customers:
+
+```php
+$partner = Billingo::partners()->guess(new PartnerData(
+    name: $order->billing_name,
+    address: new AddressData(countryCode: Country::HU, postCode: $order->post_code, city: $order->city, address: $order->street),
+    emails: [$order->email],
+    taxType: PartnerTaxType::NoTaxNumber,
+));
+```
+
+Products work the same way. A product saved in Billingo can be put on a document by its ID instead of repeating its name, price and VAT, see [Creating an invoice](#creating-an-invoice):
+
+```php
+use Szabrob\LaravelBillingo\Data\Products\ProductData;
+use Szabrob\LaravelBillingo\Enums\Currency;
+use Szabrob\LaravelBillingo\Enums\Vat;
+
+$product = Billingo::products()->create(new ProductData(
+    name: 'Consulting',
+    currency: Currency::HUF,
+    vat: Vat::Percent27,
+    unit: 'hour',
+    netUnitPrice: 20000,
+    sku: 'CONSULT-1H',
+));
+
+$product = Billingo::products()->get($product->id);
+$product->netUnitPrice = 25000;
+Billingo::products()->update($product->id, $product);
+
+$skus = Billingo::products()->lazy(query: 'Consulting')->pluck('sku');
+
+Billingo::products()->delete($product->id);
+```
+
 Partners, products and bank accounts use the same Data class for requests and responses, as in the Billingo API spec, so a fetched object can be modified and passed to `update()`. Fields that Billingo only returns, such as `id`, are left out of the request payload. Spendings have a separate `SaveSpendingData` class, because the spec has a separate schema for saving them.
+
+### Spendings
+
+Spendings are the incoming invoices and other costs of your business. They are saved with `SaveSpendingData` and returned as `SpendingData`. `update()` replaces the whole spending, so pass every field again:
+
+```php
+use Carbon\CarbonImmutable;
+use Szabrob\LaravelBillingo\Data\Spendings\SaveSpendingData;
+use Szabrob\LaravelBillingo\Enums\Currency;
+use Szabrob\LaravelBillingo\Enums\PaymentMethod;
+use Szabrob\LaravelBillingo\Enums\SpendingCategory;
+
+$spending = new SaveSpendingData(
+    currency: Currency::HUF,
+    totalGross: 12700,
+    totalGrossHuf: 12700,
+    totalVatAmount: 2700,
+    totalVatAmountHuf: 2700,
+    fulfillmentDate: CarbonImmutable::parse('2026-11-05'),
+    category: SpendingCategory::Software,
+    paymentMethod: PaymentMethod::WireTransfer,
+    invoiceNumber: 'SUP-2026-0042',
+    invoiceDate: CarbonImmutable::parse('2026-11-05'),
+    dueDate: CarbonImmutable::parse('2026-11-13'),
+    partnerId: $supplier->id,
+);
+
+$saved = Billingo::spendings()->create($spending);
+
+$spending->paidAt = CarbonImmutable::today();
+Billingo::spendings()->update($saved->id, $spending);
+
+Billingo::spendings()->delete($saved->id);
+```
+
+For a foreign currency spending, pass the HUF amounts in `totalGrossHuf` and `totalVatAmountHuf`, and the rate in `conversionRate` (default `1.0`), e.g. from `Billingo::currencies()->conversionRate(Currency::EUR, Currency::HUF, $date)`.
+
+Spendings can be filtered by several categories, currencies and payment methods at once:
+
+```php
+use Szabrob\LaravelBillingo\Data\Spendings\SpendingFilterData;
+
+Billingo::spendings()->lazy(new SpendingFilterData(
+    startDate: CarbonImmutable::parse('first day of last month'),
+    categories: [SpendingCategory::Overheads, SpendingCategory::Software],
+    currencies: [Currency::HUF, Currency::EUR],
+));
+```
+
+### Bank accounts and document blocks
+
+Bank accounts are shown on wire transfer invoices. Document blocks (invoice pads) number the documents; most accounts only need the default one, see [Finding the document block and bank account IDs](#finding-the-document-block-and-bank-account-ids):
+
+```php
+use Szabrob\LaravelBillingo\Data\BankAccounts\BankAccountData;
+use Szabrob\LaravelBillingo\Data\DocumentBlocks\CreateDocumentBlockData;
+use Szabrob\LaravelBillingo\Enums\Currency;
+use Szabrob\LaravelBillingo\Enums\DocumentBlockType;
+
+$account = Billingo::bankAccounts()->create(new BankAccountData(
+    name: 'OTP EUR',
+    accountNumber: '11773016-11111111-00000000',
+    currency: Currency::EUR,
+    accountNumberIban: 'HU60117730161111111100000000',
+    swift: 'OTPVHUHB',
+));
+
+$account->name = 'OTP EUR (main)';
+Billingo::bankAccounts()->update($account->id, $account);
+
+Billingo::documentBlocks()->create(new CreateDocumentBlockData(
+    name: 'Webshop',
+    prefix: 'WEB',
+    type: DocumentBlockType::Invoice,
+    bankAccountId: $account->id,
+));
+```
+
+`documentBlocks()->create()` returns nothing, because Billingo does not return the new block; find its ID with `documentBlocks()->lazy()`. Billingo has no endpoint to delete or rename a document block.
+
+### Stock and legacy IDs
+
+With the Billingo inventory subscription, read the available quantity of a product in the default warehouse:
+
+```php
+Billingo::inventory()->productQuantity($product->id)->availableQuantity; // e.g. 12.0
+```
+
+IDs from the legacy Billingo API v2 can be converted to API v3 IDs, e.g. when migrating stored partner or document IDs:
+
+```php
+$id = Billingo::utils()->convertLegacyId($legacyId)->id;
+```
 
 ### Listing and pagination
 
@@ -175,18 +304,6 @@ Billingo::documents()
 | `utils()` | `checkTaxNumber`, `convertLegacyId`, `serverTime` |
 
 The bank sync endpoints (`/bank-sync/accounts`, `/bank-sync/transactions`) are not supported yet: Billingo marks them as a preview that is available on request and whose contract may change.
-
-Spendings can be filtered by several categories, currencies and payment methods at once:
-
-```php
-use Szabrob\LaravelBillingo\Data\Spendings\SpendingFilterData;
-use Szabrob\LaravelBillingo\Enums\SpendingCategory;
-
-Billingo::spendings()->lazy(new SpendingFilterData(
-    startDate: CarbonImmutable::parse('first day of last month'),
-    categories: [SpendingCategory::Overheads, SpendingCategory::Software],
-));
-```
 
 ### Using another API key
 
