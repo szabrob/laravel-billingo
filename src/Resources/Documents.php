@@ -20,6 +20,7 @@ use Szabrob\LaravelBillingo\Data\Documents\OnlineSzamlaStatusData;
 use Szabrob\LaravelBillingo\Data\Documents\PaymentData;
 use Szabrob\LaravelBillingo\Data\Documents\PublicUrlData;
 use Szabrob\LaravelBillingo\Data\Documents\SendDocumentData;
+use Szabrob\LaravelBillingo\Exceptions\BillingoException;
 use Szabrob\LaravelBillingo\Exceptions\DocumentNotReadyException;
 use Szabrob\LaravelBillingo\Support\PaginatedResponse;
 
@@ -167,9 +168,21 @@ final class Documents extends Resource
         return $this->connector->get("documents/{$id}/print/pos", ['size' => $size])->body();
     }
 
+    /**
+     * Get the public link to the document, the same one Billingo e-mails to the partner.
+     *
+     * @throws BillingoException when Billingo returns no link.
+     */
     public function publicUrl(int $id): string
     {
-        return (string) PublicUrlData::from($this->json($this->connector->get("documents/{$id}/public-url")))->publicUrl;
+        $response = $this->connector->get("documents/{$id}/public-url");
+        $url = PublicUrlData::from($this->json($response))->publicUrl;
+
+        if ($url === null || $url === '') {
+            throw new BillingoException("Billingo did not return a public URL for document {$id}.", $response->status(), $response);
+        }
+
+        return $url;
     }
 
     public function onlineSzamlaStatus(int $id): OnlineSzamlaStatusData

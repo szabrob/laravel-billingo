@@ -25,6 +25,7 @@ use Szabrob\LaravelBillingo\Enums\PaymentStatus;
 use Szabrob\LaravelBillingo\Enums\ReceiptVat;
 use Szabrob\LaravelBillingo\Enums\UnitPriceType;
 use Szabrob\LaravelBillingo\Enums\Vat;
+use Szabrob\LaravelBillingo\Exceptions\BillingoException;
 use Szabrob\LaravelBillingo\Exceptions\DocumentNotReadyException;
 use Szabrob\LaravelBillingo\Facades\Billingo;
 
@@ -227,6 +228,12 @@ it('reads the public url, nav status and reminders', function () {
         ->and($status->messages[0]->humanReadableMessage ?? null)->toBe('Figyelmeztetés')
         ->and($reminders->sentReminders[0]->status?->date?->format('H:i') ?? null)->toBe('10:00');
 });
+
+it('fails when billingo returns no public url', function () {
+    Http::fake(['*' => Http::response(['public_url' => null])]);
+
+    Billingo::documents()->publicUrl(5);
+})->throws(BillingoException::class, 'Billingo did not return a public URL for document 5.');
 
 it('manages document payments', function () {
     $payment = ['date' => '2026-11-10', 'price' => 12700, 'payment_method' => 'wire_transfer', 'voucher_number' => null, 'conversion_rate' => 1];

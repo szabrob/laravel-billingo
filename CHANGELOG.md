@@ -18,6 +18,7 @@ All notable changes to `szabrob/laravel-billingo` are documented in this file. R
 ### Fixed
 
 - The `id` of a fetched `PartnerData`, `ProductData` or `BankAccountData` is no longer sent in the payload when the object is passed to `update()`, `create()` or `guess()`, because it is read-only in the Billingo API
+- `documents()->publicUrl()` throws a `BillingoException` instead of returning an empty string when Billingo returns no link
 
 ### Documentation
 
