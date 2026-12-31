@@ -34,6 +34,8 @@ class Billingo
      * @param  int  $timeout  The request timeout in seconds.
      * @param  int  $retries  The number of retries of rate limited (HTTP 429) requests.
      * @param  int  $maxRetryDelay  The longest Retry-After delay in seconds that is still retried.
+     * @param  int  $transientErrorRetries  The number of retries of GET requests that fail with a connection or server (5xx) error.
+     * @param  int  $transientErrorDelay  The delay in milliseconds before the first retry of a transient error; doubled for every further retry.
      */
     public function __construct(
         protected ?string $apiKey,
@@ -41,6 +43,8 @@ class Billingo
         protected int $timeout = 30,
         protected int $retries = 2,
         protected int $maxRetryDelay = 10,
+        protected int $transientErrorRetries = 0,
+        protected int $transientErrorDelay = 500,
     ) {}
 
     /**
@@ -128,6 +132,14 @@ class Billingo
      */
     protected function connector(): Connector
     {
-        return new Connector($this->apiKey, $this->baseUrl, $this->timeout, $this->retries, $this->maxRetryDelay);
+        return new Connector(
+            $this->apiKey,
+            $this->baseUrl,
+            $this->timeout,
+            $this->retries,
+            $this->maxRetryDelay,
+            $this->transientErrorRetries,
+            $this->transientErrorDelay,
+        );
     }
 }

@@ -7,6 +7,7 @@ All notable changes to `szabrob/laravel-billingo` are documented in this file. R
 ### Added
 
 - `Billingo::handleUnknownEnumValuesUsing()` registers a callback that is called with the data class, property, enum class and raw value when a Billingo response contains an enum value the package does not know; throw from it to fail on unknown values
+- Opt-in retries of `GET` requests that fail with a connection error or a server error (HTTP 5xx), with an exponential delay and `Retry-After` support: configure `transient_errors.retries` (`BILLINGO_TRANSIENT_ERROR_RETRIES`, default `0`) and `transient_errors.delay` (`BILLINGO_TRANSIENT_ERROR_DELAY`, default `500` ms), or the new `transientErrorRetries` and `transientErrorDelay` constructor parameters of `Billingo`. Requests that create or change data are never retried
 - `EmailType::BusinessExtra` and `SpendingItemData::$category`, added to the Billingo API spec 3.0.15
 
 ### Changed
@@ -30,6 +31,8 @@ All notable changes to `szabrob/laravel-billingo` are documented in this file. R
 - Creating a `Billingo` client with the constructor for other settings, e.g. a longer timeout
 
 ### Upgrading from v0.3.0
+
+- A published configuration file keeps working: the new `transient_errors` section is merged from the package config, and the `BILLINGO_TRANSIENT_ERROR_*` variables work without changing it. Copy the section into your file only to edit the values there
 
 - Code that caught `Spatie\LaravelData\Exceptions\CannotCastEnum` to detect unknown values should register `Billingo::handleUnknownEnumValuesUsing()` instead
 - Calls of `partners()->list()`, `products()->list()` or `documentBlocks()->list()` with positional arguments (e.g. `list(2, 50)`) must pass the filter first or use named arguments: `list(page: 2, perPage: 50)`

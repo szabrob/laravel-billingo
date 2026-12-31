@@ -28,6 +28,8 @@ class BillingoServiceProvider extends ServiceProvider
                 timeout: $config->integer('laravel-billingo.timeout', 30),
                 retries: $config->integer('laravel-billingo.rate_limit.retries', 2),
                 maxRetryDelay: $config->integer('laravel-billingo.rate_limit.max_delay', 10),
+                transientErrorRetries: $config->integer('laravel-billingo.transient_errors.retries', 0),
+                transientErrorDelay: $config->integer('laravel-billingo.transient_errors.delay', 500),
             );
         });
     }

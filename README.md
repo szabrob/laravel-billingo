@@ -44,6 +44,8 @@ php artisan vendor:publish --tag="laravel-billingo-config"
 | `timeout` | `BILLINGO_TIMEOUT` | `30` (seconds) |
 | `rate_limit.retries` | `BILLINGO_RATE_LIMIT_RETRIES` | `2` |
 | `rate_limit.max_delay` | `BILLINGO_RATE_LIMIT_MAX_DELAY` | `10` (seconds) |
+| `transient_errors.retries` | `BILLINGO_TRANSIENT_ERROR_RETRIES` | `0` (disabled) |
+| `transient_errors.delay` | `BILLINGO_TRANSIENT_ERROR_DELAY` | `500` (milliseconds) |
 
 ### Checking the connection
 
@@ -263,7 +265,22 @@ Throw an exception from the callback to fail on unknown values instead, e.g. in 
 
 ### Rate limiting
 
-When Billingo responds with `429 Too Many Requests`, the request is retried automatically (twice by default) after waiting the number of seconds sent in the `Retry-After` header. If Billingo asks to wait longer than `rate_limit.max_delay` seconds, the request is not retried, so web requests are not blocked for long; a `RateLimitException` is thrown instead. Set `BILLINGO_RATE_LIMIT_RETRIES=0` to disable retries. Other failed responses are never retried.
+When Billingo responds with `429 Too Many Requests`, the request is retried automatically (twice by default) after waiting the number of seconds sent in the `Retry-After` header. If Billingo asks to wait longer than `rate_limit.max_delay` seconds, the request is not retried, so web requests are not blocked for long; a `RateLimitException` is thrown instead. Set `BILLINGO_RATE_LIMIT_RETRIES=0` to disable retries.
+
+### Retrying transient errors
+
+`GET` requests that fail with a connection error (DNS failure, refused connection, timeout) or a server error (HTTP 5xx) can be retried, because reading is safe to repeat. This is disabled by default; enable it with:
+
+```dotenv
+BILLINGO_TRANSIENT_ERROR_RETRIES=2
+BILLINGO_TRANSIENT_ERROR_DELAY=500
+```
+
+The first retry waits `delay` milliseconds and every further one twice as long (500 ms, 1 s, …). When Billingo sends a `Retry-After` header, it is honored up to `rate_limit.max_delay` seconds, like for rate limits. Rate limit and transient error retries are counted separately.
+
+- Requests that create or change data (`POST`, `PUT`, `DELETE`, e.g. issuing an invoice) are never retried, because a request that failed with a timeout may still have been processed by Billingo, and repeating it could create a second invoice. Handle these with your queue's retries and the `vendorId` / stored ID approach shown in [Invoicing a webshop order from a queued job](#invoicing-a-webshop-order-from-a-queued-job).
+- A timeout is retried too, and every retry can wait up to `timeout` seconds again: with the defaults, 2 retries can make a slow request take over 90 seconds. Keep the retries low, or lower `timeout`, in web requests.
+- Client errors (HTTP 4xx other than 429) are never retried.
 
 ### Testing
 

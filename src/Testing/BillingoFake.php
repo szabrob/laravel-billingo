@@ -43,6 +43,8 @@ final class BillingoFake extends Billingo
             timeout: $billingo->timeout,
             retries: $billingo->retries,
             maxRetryDelay: $billingo->maxRetryDelay,
+            transientErrorRetries: $billingo->transientErrorRetries,
+            transientErrorDelay: $billingo->transientErrorDelay,
         );
 
         $this->stub($responses);

@@ -26,6 +26,8 @@ final class Connector
         private readonly int $timeout,
         private readonly int $retries = 0,
         private readonly int $maxRetryDelay = 10,
+        private readonly int $transientErrorRetries = 0,
+        private readonly int $transientErrorDelay = 500,
     ) {}
 
     /**
@@ -64,7 +66,7 @@ final class Connector
      */
     private function send(string $method, string $uri, array $options = []): Response
     {
-        $request = $this->request();
+        $request = $this->request($method);
 
         try {
             $response = $request->send($method, ltrim($uri, '/'), $options);
@@ -79,43 +81,69 @@ final class Connector
         return $response;
     }
 
-    private function request(): PendingRequest
+    private function request(string $method): PendingRequest
     {
         if ($this->apiKey === null || $this->apiKey === '') {
             throw BillingoException::missingApiKey();
         }
+
+        // The retries of this request, counted separately for rate limits and transient errors.
+        $rateLimited = 0;
+        $transient = 0;
 
         return Http::baseUrl(rtrim($this->baseUrl, '/').'/')
             ->withHeaders(['X-API-KEY' => $this->apiKey])
             ->acceptJson()
             ->timeout($this->timeout)
             ->retry(
-                $this->retries + 1,
-                fn (int $attempt, Throwable $exception): int => $this->retryDelay($exception) * 1000,
-                fn (Throwable $exception): bool => $this->shouldRetry($exception),
+                $this->retries + $this->transientErrorRetries + 1,
+                function (int $attempt, Throwable $exception) use (&$transient): int {
+                    $retryAfter = $this->retryAfter($exception);
+
+                    if ($this->isRateLimited($exception) || $retryAfter !== null) {
+                        return ($retryAfter ?? 1) * 1000;
+                    }
+
+                    return $this->transientErrorDelay * 2 ** max(0, $transient - 1);
+                },
+                function (Throwable $exception) use ($method, &$rateLimited, &$transient): bool {
+                    if ($this->isRateLimited($exception)) {
+                        return $rateLimited++ < $this->retries && ($this->retryAfter($exception) ?? 1) <= $this->maxRetryDelay;
+                    }
+
+                    if ($method === 'GET' && $this->isTransient($exception)) {
+                        return $transient++ < $this->transientErrorRetries && ($this->retryAfter($exception) ?? 0) <= $this->maxRetryDelay;
+                    }
+
+                    return false;
+                },
                 throw: false,
             );
     }
 
-    /**
-     * Retry rate limited requests when Billingo asks to wait no longer than the configured maximum.
-     */
-    private function shouldRetry(Throwable $exception): bool
+    private function isRateLimited(Throwable $exception): bool
     {
-        return $exception instanceof RequestException
-            && $exception->response->status() === 429
-            && $this->retryDelay($exception) <= $this->maxRetryDelay;
+        return $exception instanceof RequestException && $exception->response->status() === 429;
+    }
+
+    /**
+     * Connection errors (DNS failure, connection refused, timeout) and server errors may succeed when sent again.
+     */
+    private function isTransient(Throwable $exception): bool
+    {
+        return $exception instanceof ConnectionException
+            || ($exception instanceof RequestException && $exception->response->serverError());
     }
 
     /**
      * The number of seconds to wait, taken from the Retry-After header.
      */
-    private function retryDelay(Throwable $exception): int
+    private function retryAfter(Throwable $exception): ?int
     {
         $retryAfter = $exception instanceof RequestException
             ? $exception->response->header('Retry-After')
             : '';
 
-        return is_numeric($retryAfter) ? max(0, (int) $retryAfter) : 1;
+        return is_numeric($retryAfter) ? max(0, (int) $retryAfter) : null;
     }
 }

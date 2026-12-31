@@ -52,4 +52,24 @@ return [
         'max_delay' => (int) env('BILLINGO_RATE_LIMIT_MAX_DELAY', 10),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Transient Error Retries
+    |--------------------------------------------------------------------------
+    |
+    | GET requests that fail with a connection error (DNS failure, refused
+    | connection, timeout) or a server error (HTTP 5xx) can be retried, as
+    | reading is safe to repeat. The first retry waits "delay" milliseconds,
+    | every further one twice as long; a Retry-After header is honored up to
+    | "rate_limit.max_delay" seconds. Requests that create or change data
+    | are never retried. Disabled by default; note that every retry of a
+    | timeout waits up to "timeout" seconds again.
+    |
+    */
+
+    'transient_errors' => [
+        'retries' => (int) env('BILLINGO_TRANSIENT_ERROR_RETRIES', 0),
+        'delay' => (int) env('BILLINGO_TRANSIENT_ERROR_DELAY', 500),
+    ],
+
 ];
