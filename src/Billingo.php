@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Szabrob\LaravelBillingo;
 
+use BackedEnum;
+use Closure;
 use Szabrob\LaravelBillingo\Resources\BankAccounts;
 use Szabrob\LaravelBillingo\Resources\Currencies;
 use Szabrob\LaravelBillingo\Resources\DocumentBlocks;
@@ -15,6 +17,7 @@ use Szabrob\LaravelBillingo\Resources\Partners;
 use Szabrob\LaravelBillingo\Resources\Products;
 use Szabrob\LaravelBillingo\Resources\Spendings;
 use Szabrob\LaravelBillingo\Resources\Utils;
+use Szabrob\LaravelBillingo\Support\UnknownEnumValues;
 
 class Billingo
 {
@@ -25,6 +28,20 @@ class Billingo
         protected int $retries = 2,
         protected int $maxRetryDelay = 10,
     ) {}
+
+    /**
+     * Register a callback that is called when a Billingo response contains an enum value the package does not know.
+     *
+     * Unknown values of nullable enum properties become null (and are left out of enum lists), so new values
+     * introduced by Billingo do not break reading responses. Throw an exception from the callback to fail
+     * instead, or pass null to remove the callback.
+     *
+     * @param  (Closure(string $dataClass, string $property, class-string<BackedEnum> $enum, mixed $value): mixed)|null  $callback
+     */
+    public static function handleUnknownEnumValuesUsing(?Closure $callback): void
+    {
+        UnknownEnumValues::handleUsing($callback);
+    }
 
     /**
      * Get a client instance that uses the given API key instead of the configured one.

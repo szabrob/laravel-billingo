@@ -6,6 +6,7 @@ namespace Szabrob\LaravelBillingo\Tests;
 
 use Orchestra\Testbench\TestCase as Orchestra;
 use Spatie\LaravelData\LaravelDataServiceProvider;
+use Szabrob\LaravelBillingo\Billingo;
 use Szabrob\LaravelBillingo\BillingoServiceProvider;
 
 abstract class TestCase extends Orchestra
@@ -16,6 +17,13 @@ abstract class TestCase extends Orchestra
             LaravelDataServiceProvider::class,
             BillingoServiceProvider::class,
         ];
+    }
+
+    protected function tearDown(): void
+    {
+        Billingo::handleUnknownEnumValuesUsing(null);
+
+        parent::tearDown();
     }
 
     protected function defineEnvironment($app): void

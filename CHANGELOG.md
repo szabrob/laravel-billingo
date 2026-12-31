@@ -4,6 +4,18 @@ All notable changes to `szabrob/laravel-billingo` are documented in this file. R
 
 ## [Unreleased](https://github.com/szabrob/laravel-billingo/compare/v0.3.0...HEAD)
 
+### Added
+
+- `Billingo::handleUnknownEnumValuesUsing()` registers a callback that is called with the data class, property, enum class and raw value when a Billingo response contains an enum value the package does not know; throw from it to fail on unknown values
+
+### Changed
+
+- **Breaking:** enum values that are not part of the Billingo API spec no longer throw `CannotCastEnum` when building response objects: nullable enum properties become `null` and unknown items of enum lists (e.g. `SubscriptionData::$features`) are left out, so new values introduced by Billingo do not break reading responses. Required enum properties still throw
+
+### Upgrading from v0.3.0
+
+- Code that caught `Spatie\LaravelData\Exceptions\CannotCastEnum` to detect unknown values should register `Billingo::handleUnknownEnumValuesUsing()` instead
+
 ## [v0.3.0](https://github.com/szabrob/laravel-billingo/compare/v0.2.0...v0.3.0) - 2026-11-10
 
 ### Fixed

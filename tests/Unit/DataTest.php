@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Exceptions\CannotCastEnum;
+use Szabrob\LaravelBillingo\Billingo;
+use Szabrob\LaravelBillingo\Data\Documents\CustomItemData;
 use Szabrob\LaravelBillingo\Data\Documents\DocumentData;
 use Szabrob\LaravelBillingo\Data\Documents\DocumentSettingsData;
 use Szabrob\LaravelBillingo\Data\Organization\SubscriptionData;
 use Szabrob\LaravelBillingo\Data\Partners\PartnerData;
 use Szabrob\LaravelBillingo\Data\Shared\AddressData;
 use Szabrob\LaravelBillingo\Enums\Country;
+use Szabrob\LaravelBillingo\Enums\DocumentType;
 use Szabrob\LaravelBillingo\Enums\Feature;
+use Szabrob\LaravelBillingo\Enums\PartnerTaxType;
+use Szabrob\LaravelBillingo\Enums\PaymentStatus;
 use Szabrob\LaravelBillingo\Enums\Round;
 
 it('omits unset values from nested payloads', function () {
@@ -54,6 +59,42 @@ it('casts and transforms enum lists', function () {
         ->and(SubscriptionData::from(['features' => null])->features)->toBeNull();
 });
 
-it('fails loudly on values that are not part of the billingo spec', function () {
-    DocumentData::from(['type' => 'unknown-type']);
+it('turns enum values that are not part of the billingo spec into null', function () {
+    $document = DocumentData::from(['id' => 1, 'type' => 'new-type', 'payment_status' => 'paid', 'partner' => ['tax_type' => 'NEW']]);
+
+    expect($document->type)->toBeNull()
+        ->and($document->paymentStatus)->toBe(PaymentStatus::Paid)
+        ->and($document->partner?->taxType)->toBeNull()
+        ->and(DocumentData::from(['type' => DocumentType::Invoice])->type)->toBe(DocumentType::Invoice);
+});
+
+it('leaves unknown values out of enum lists', function () {
+    expect(SubscriptionData::from(['features' => ['inventory', 'new-feature', 42]])->features)->toBe([Feature::Inventory]);
+});
+
+it('notifies the handler about unknown enum values', function () {
+    $unknown = [];
+
+    Billingo::handleUnknownEnumValuesUsing(function (string $dataClass, string $property, string $enum, mixed $value) use (&$unknown): void {
+        $unknown[] = [$dataClass, $property, $enum, $value];
+    });
+
+    DocumentData::from(['type' => 'new-type', 'payment_status' => 'paid', 'partner' => ['tax_type' => 'NEW']]);
+    SubscriptionData::from(['features' => ['inventory', 'new-feature']]);
+
+    expect($unknown)->toBe([
+        [DocumentData::class, 'type', DocumentType::class, 'new-type'],
+        [PartnerData::class, 'taxType', PartnerTaxType::class, 'NEW'],
+        [SubscriptionData::class, 'features', Feature::class, 'new-feature'],
+    ]);
+});
+
+it('fails on unknown enum values when the handler throws', function () {
+    Billingo::handleUnknownEnumValuesUsing(fn (): never => throw new UnexpectedValueException('Unknown enum value.'));
+
+    DocumentData::from(['type' => 'new-type']);
+})->throws(UnexpectedValueException::class, 'Unknown enum value.');
+
+it('keeps failing on unknown values of required enum properties', function () {
+    CustomItemData::from(['name' => 'Consulting', 'unit_price' => 100, 'unit_price_type' => 'net', 'quantity' => 1, 'unit' => 'hour', 'vat' => 'new-vat']);
 })->throws(CannotCastEnum::class);

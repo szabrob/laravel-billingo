@@ -200,6 +200,23 @@ try {
 }
 ```
 
+### Unknown enum values
+
+Billingo may introduce new values (a new currency, payment method or subscription feature) before the package knows them. So that reading a response does not fail, unknown values of enum properties become `null`, and unknown items of enum lists (such as `SubscriptionData::$features`) are left out. Required enum properties of request objects (e.g. `CustomItemData::$vat`) still throw.
+
+Register a callback, for example in a service provider, to find out when this happens and update the package:
+
+```php
+use Illuminate\Support\Facades\Log;
+use Szabrob\LaravelBillingo\Billingo;
+
+Billingo::handleUnknownEnumValuesUsing(function (string $dataClass, string $property, string $enum, mixed $value) {
+    Log::warning("Unknown Billingo value for {$dataClass}::\${$property}", ['enum' => $enum, 'value' => $value]);
+});
+```
+
+Throw an exception from the callback to fail on unknown values instead, e.g. in your tests. Pass `null` to remove the callback.
+
 ### Rate limiting
 
 When Billingo responds with `429 Too Many Requests`, the request is retried automatically (twice by default) after waiting the number of seconds sent in the `Retry-After` header. If Billingo asks to wait longer than `rate_limit.max_delay` seconds, the request is not retried, so web requests are not blocked for long; a `RateLimitException` is thrown instead. Set `BILLINGO_RATE_LIMIT_RETRIES=0` to disable retries. Other failed responses are never retried.

@@ -67,6 +67,11 @@ function sandbox(): void
 
     app()->forgetInstance(Billingo::class);
     BillingoFacade::clearResolvedInstances();
+
+    // Fail on enum values missing from the package, so changes in the Billingo API are noticed.
+    Billingo::handleUnknownEnumValuesUsing(function (string $dataClass, string $property, string $enum, mixed $value): never {
+        throw new UnexpectedValueException(sprintf('Unknown %s value %s in %s::$%s.', $enum, json_encode($value), $dataClass, $property));
+    });
 }
 
 /**

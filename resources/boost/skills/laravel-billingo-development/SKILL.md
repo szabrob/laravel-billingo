@@ -37,6 +37,7 @@ Use this skill when a Laravel application needs to call the Billingo API v3 thro
 - request/response DTOs live in `Szabrob\LaravelBillingo\Data\{BankAccounts,Currencies,DocumentBlocks,DocumentExports,Documents,Inventory,Organization,Partners,Products,Shared,Spendings,Utils}`
 - enums live in `Szabrob\LaravelBillingo\Enums` (e.g. `Currency::HUF`, `Vat::Percent27`, `PaymentMethod::WireTransfer`, `DocumentLanguage::Hu`, `Country::HU`)
 - properties are camelCase; dates are `CarbonImmutable`; optional fields default to `null` and are omitted from the payload
+- response enum values unknown to the package become `null` (and are left out of enum lists, e.g. `SubscriptionData::$features`), so treat nullable enum properties as possibly `null`; register `Billingo::handleUnknownEnumValuesUsing(fn ($dataClass, $property, $enum, $value) => ...)` to log them, or throw from it to fail instead
 - invoice items: `ProductItemData` (saved product by id) or `CustomItemData` (ad-hoc line); receipt items: `ReceiptProductItemData` / `ReceiptCustomItemData`
 
 ### 4. Handle lists and errors

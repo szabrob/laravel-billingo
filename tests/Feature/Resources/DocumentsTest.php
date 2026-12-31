@@ -108,6 +108,15 @@ it('lists documents with filters', function () {
         ->and(Billingo::documents()->lazy()->count())->toBe(1);
 });
 
+it('reads documents with enum values that are not part of the billingo spec', function () {
+    Http::fake(['*' => Http::response([...billingoFixture('document'), 'payment_method' => 'new_payment_method'])]);
+
+    $document = Billingo::documents()->get(1001);
+
+    expect($document->paymentMethod)->toBeNull()
+        ->and($document->type)->toBe(DocumentType::Invoice);
+});
+
 it('finds a document by vendor id', function () {
     Http::fake(['*' => Http::response(billingoFixture('document'))]);
 

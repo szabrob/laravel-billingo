@@ -11,10 +11,12 @@ use Spatie\LaravelData\Support\DataProperty;
 use Spatie\LaravelData\Support\Transformation\TransformationContext;
 use Spatie\LaravelData\Transformers\Transformer;
 use Szabrob\LaravelBillingo\Data\BillingoData;
+use Szabrob\LaravelBillingo\Support\UnknownEnumValues;
 
 /**
  * Casts a list of raw values to backed enum cases and back, independent of the
- * host application's laravel-data iterable casting setting.
+ * host application's laravel-data iterable casting setting. Values that are not
+ * part of the Billingo API spec are left out.
  */
 final class EnumListCast implements Cast, Transformer
 {
@@ -36,10 +38,20 @@ final class EnumListCast implements Cast, Transformer
             return null;
         }
 
-        return array_values(array_map(
-            fn (mixed $item): BackedEnum => $item instanceof BackedEnum ? $item : ($this->enum)::from(is_int($item) ? $item : (string) $item),
-            $value,
-        ));
+        $cases = [];
+
+        foreach ($value as $item) {
+            $case = $item instanceof BackedEnum
+                ? $item
+                : UnknownEnumValues::resolve($this->enum, $item, $property->className, $property->name);
+
+            // Values that are not part of the Billingo API spec are left out of the list.
+            if ($case !== null) {
+                $cases[] = $case;
+            }
+        }
+
+        return $cases;
     }
 
     public function transform(DataProperty $property, mixed $value, TransformationContext $context): mixed
