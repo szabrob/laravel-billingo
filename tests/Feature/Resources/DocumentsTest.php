@@ -257,3 +257,26 @@ it('manages document payments', function () {
     assertBillingoRequest('PUT', 'documents/5/payments', [['date' => '2026-11-10', 'price' => 12700.0, 'payment_method' => 'wire_transfer']]);
     assertBillingoRequest('DELETE', 'documents/5/payments');
 });
+
+it('creates from proformas and cancels documents without settings', function () {
+    Http::fake(['*' => Http::response(billingoFixture('document'))]);
+
+    Billingo::documents()->createFromProforma(6);
+    Billingo::documents()->cancel(9);
+
+    assertBillingoRequest('POST', 'documents/6/create-from-proforma', []);
+    assertBillingoRequest('POST', 'documents/9/cancel', []);
+});
+
+it('returns the sent addresses as a list', function () {
+    Http::fake(['*' => Http::response(['emails' => ['1' => 'a@example.test', '3' => 'b@example.test']])]);
+
+    expect(Billingo::documents()->send(5))->toBe(['a@example.test', 'b@example.test']);
+});
+
+it('returns the payments as a list', function () {
+    $payment = ['date' => '2026-11-10', 'price' => 12700, 'payment_method' => 'wire_transfer'];
+    Http::fake(['*' => Http::response(['2' => $payment, '5' => $payment])]);
+
+    expect(Billingo::documents()->payments(5)->keys()->all())->toBe([0, 1]);
+});

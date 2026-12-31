@@ -71,6 +71,6 @@ final class EnumListCast implements Cast, Transformer
         }
 
         // An empty list means no filter, so it is left out of the query like an unset one.
-        return $values === [] ? null : implode($this->separator, array_map(strval(...), $values));
+        return $values === [] ? null : implode($this->separator, $values);
     }
 }

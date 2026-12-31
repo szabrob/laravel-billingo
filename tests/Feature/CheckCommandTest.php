@@ -60,3 +60,31 @@ it('fails when billingo cannot be reached', function () {
         ->expectsOutputToContain('Could not connect to the Billingo API: Connection timed out.')
         ->assertFailed();
 });
+
+it('checks the configured api key when the key option is empty', function () {
+    Http::fake(['*' => Http::response(['tax_code' => '87654321-1-41'])]);
+
+    $this->artisan('billingo:check', ['--key' => ''])->assertSuccessful();
+
+    Http::assertSent(fn (Request $request): bool => $request->hasHeader('X-API-KEY', 'test-api-key'));
+});
+
+it('reports the nav connection', function (bool $connected, string $expected, string $unexpected) {
+    Http::fake(['*' => Http::response(['tax_code' => '87654321-1-41', 'has_nav_connection' => $connected])]);
+
+    $this->artisan('billingo:check')
+        ->expectsOutputToContain($expected)
+        ->doesntExpectOutputToContain($unexpected)
+        ->assertSuccessful();
+})->with([
+    'connected' => [true, 'Yes', 'No'],
+    'not connected' => [false, 'No', 'Yes'],
+]);
+
+it('reports a subscription without an expiration date', function () {
+    Http::fake(['*' => Http::response(['tax_code' => '87654321-1-41', 'subscription' => ['features' => []]])]);
+
+    $this->artisan('billingo:check')
+        ->expectsOutputToContain('Subscription expires')
+        ->assertSuccessful();
+});

@@ -55,6 +55,17 @@ it('lists and creates document blocks', function () {
         ->and(Billingo::documentBlocks()->lazy(DocumentBlockType::Invoice)->count())->toBe(1);
 });
 
+it('returns numeric document export ids as strings', function () {
+    Http::fake(['*/document-export' => Http::response(['id' => 15], 201)]);
+
+    expect(Billingo::documentExports()->create(new CreateDocumentExportData(
+        queryType: DocumentExportQueryType::InvoiceDate,
+        startDate: CarbonImmutable::parse('2026-10-01'),
+        endDate: CarbonImmutable::parse('2026-10-31'),
+        exportType: DocumentExportType::SimpleCsv,
+    )))->toBe('15');
+});
+
 it('creates, polls and downloads document exports', function () {
     Http::fake([
         '*/document-export' => Http::response(['id' => 'exp-1'], 201),

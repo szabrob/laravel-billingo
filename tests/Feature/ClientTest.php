@@ -186,3 +186,28 @@ it('does not retry connection failures', function () {
 
     Http::assertSentCount(0);
 });
+
+it('waits 500 milliseconds before retrying a transient error by default', function () {
+    Sleep::fake();
+    Http::fake(['*' => Http::sequence()
+        ->push(['error' => ['message' => 'Service unavailable.']], 503)
+        ->push(['epoch' => 1]),
+    ]);
+
+    expect((new Billingo(apiKey: 'constructor-key', transientErrorRetries: 1))->utils()->serverTime()->epoch)->toBe(1);
+
+    Sleep::assertSequence([Sleep::for(500)->milliseconds()]);
+});
+
+it('does not retry exceptions that are not http errors', function () {
+    $attempts = 0;
+    Http::fake(function () use (&$attempts): never {
+        $attempts++;
+
+        throw new RuntimeException('Unexpected failure.');
+    });
+
+    expect(fn () => (new Billingo(apiKey: 'constructor-key', transientErrorRetries: 2))->utils()->serverTime())
+        ->toThrow(RuntimeException::class, 'Unexpected failure.')
+        ->and($attempts)->toBe(1);
+});

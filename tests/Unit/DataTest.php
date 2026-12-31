@@ -16,8 +16,10 @@ use Szabrob\LaravelBillingo\Data\Products\ProductData;
 use Szabrob\LaravelBillingo\Data\Shared\AddressData;
 use Szabrob\LaravelBillingo\Enums\Country;
 use Szabrob\LaravelBillingo\Enums\Currency;
+use Szabrob\LaravelBillingo\Enums\DocumentFormat;
 use Szabrob\LaravelBillingo\Enums\DocumentType;
 use Szabrob\LaravelBillingo\Enums\Feature;
+use Szabrob\LaravelBillingo\Enums\OnlinePayment;
 use Szabrob\LaravelBillingo\Enums\PartnerTaxType;
 use Szabrob\LaravelBillingo\Enums\PaymentStatus;
 use Szabrob\LaravelBillingo\Enums\Round;
@@ -120,3 +122,21 @@ it('fails on unknown enum values when the handler throws', function () {
 it('keeps failing on unknown values of required enum properties', function () {
     CustomItemData::from(['name' => 'Consulting', 'unit_price' => 100, 'unit_price_type' => 'net', 'quantity' => 1, 'unit' => 'hour', 'vat' => 'new-vat']);
 })->throws(CannotCastEnum::class);
+
+it('reads empty enum values from billingo as unspecified', function (string $enum) {
+    expect($enum::from(''))->toBe($enum::Unspecified);
+})->with([
+    Country::class,
+    DocumentFormat::class,
+    OnlinePayment::class,
+    PartnerTaxType::class,
+]);
+
+it('treats an enum list that is not a list as missing', function () {
+    expect(SubscriptionData::from(['features' => 'inventory'])->features)->toBeNull();
+});
+
+it('transforms plain values in enum lists as given', function () {
+    expect((new SubscriptionData(features: ['inventory', Feature::Softpos]))->toPayload())
+        ->toBe(['features' => ['inventory', 'softpos']]);
+});

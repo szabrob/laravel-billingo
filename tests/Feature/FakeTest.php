@@ -117,8 +117,8 @@ it('responds with an empty successful response to unmatched billingo requests', 
         ->and(BillingoFacade::partners()->lazy()->all())->toBe([]);
 });
 
-it('does not require an api key', function () {
-    config()->set('laravel-billingo.api_key', null);
+it('does not require an api key', function (?string $apiKey) {
+    config()->set('laravel-billingo.api_key', $apiKey);
     app()->forgetInstance(Billingo::class);
     BillingoFacade::clearResolvedInstances();
 
@@ -126,7 +126,7 @@ it('does not require an api key', function () {
     BillingoFacade::utils()->serverTime();
 
     BillingoFacade::assertSent(fn (Request $request): bool => $request->hasHeader('X-API-KEY'));
-});
+})->with(['null' => [null], 'empty' => ['']]);
 
 it('keeps the configured api key and base url', function () {
     config()->set('laravel-billingo.base_url', 'https://sandbox.example.test/v3');
@@ -149,6 +149,23 @@ it('does not fake requests to other hosts', function () {
 
     BillingoFacade::assertNothingSent();
     BillingoFacade::assertNotSent('ping');
+});
+
+it('does not fake requests to urls that only start with the base url', function () {
+    BillingoFacade::fake();
+    Http::fake(['api.billingo.hu/v30/*' => Http::response('other')]);
+
+    expect(Http::get('https://api.billingo.hu/v30/partners')->body())->toBe('other');
+
+    BillingoFacade::assertNothingSent();
+});
+
+it('ignores trailing slashes when matching request paths', function () {
+    BillingoFacade::fake(['partners' => ['data' => []]]);
+
+    Http::get('https://api.billingo.hu/v3/partners/');
+
+    BillingoFacade::assertSent('GET partners');
 });
 
 it('gives priority to responses added by a later fake call', function () {

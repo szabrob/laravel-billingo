@@ -109,7 +109,7 @@ final class Connector
         $request = $this->request($method);
 
         try {
-            $response = $request->send($method, ltrim($uri, '/'), $options);
+            $response = $request->send($method, $uri, $options);
         } catch (ConnectionException $exception) {
             throw ConnectionFailedException::fromConnectionException($exception);
         }
@@ -131,7 +131,7 @@ final class Connector
         $rateLimited = 0;
         $transient = 0;
 
-        $request = Http::baseUrl(rtrim($this->baseUrl, '/').'/')
+        $request = Http::baseUrl($this->baseUrl)
             ->withHeaders(['X-API-KEY' => $this->apiKey])
             ->acceptJson()
             ->timeout($this->timeout)

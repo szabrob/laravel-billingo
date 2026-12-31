@@ -2,9 +2,15 @@
 
 declare(strict_types=1);
 
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 use Szabrob\LaravelBillingo\Billingo;
 use Szabrob\LaravelBillingo\BillingoServiceProvider;
+use Szabrob\LaravelBillingo\Exceptions\BillingoException;
+use Szabrob\LaravelBillingo\Exceptions\RateLimitException;
 use Szabrob\LaravelBillingo\Facades\Billingo as BillingoFacade;
 
 it('merges the package config', function () {
@@ -40,3 +46,53 @@ it('publishes the config file', function (string $tag) {
         File::deleteDirectory($configPath);
     }
 })->with(['laravel-billingo-config', 'laravel-billingo']);
+
+it('uses the documented defaults when the config file leaves options out', function () {
+    Sleep::fake();
+    config()->set('laravel-billingo', ['api_key' => 'test-api-key', 'transient_errors' => ['retries' => 1]]);
+    app()->forgetInstance(Billingo::class);
+    Http::preventStrayRequests();
+    Http::fake([
+        '*/utils/time' => Http::response(['error' => ['message' => 'Too many requests.']], 429, ['Retry-After' => '10']),
+        '*/organization' => Http::response(['error' => ['message' => 'Too many requests.']], 429, ['Retry-After' => '11']),
+        '*/partners/1' => Http::sequence()
+            ->push(['error' => ['message' => 'Service unavailable.']], 503)
+            ->push(['id' => 1]),
+    ]);
+    $options = [];
+    $client = app(Billingo::class)->withRequest(function (PendingRequest $request) use (&$options): void {
+        $options = $request->getOptions();
+    });
+
+    expect(fn () => $client->utils()->serverTime())->toThrow(RateLimitException::class)
+        ->and(fn () => $client->organization()->get())->toThrow(RateLimitException::class)
+        ->and($client->partners()->get(1)->id)->toBe(1)
+        ->and($options['timeout'] ?? null)->toBe(30);
+
+    // Two rate limit retries waiting up to 10 seconds, and one transient error retry after 500 milliseconds.
+    Http::assertSentCount(6);
+    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.billingo.hu/v3/utils/time');
+    Sleep::assertSequence([
+        Sleep::for(10)->seconds(),
+        Sleep::for(10)->seconds(),
+        Sleep::for(500)->milliseconds(),
+    ]);
+});
+
+it('does not retry transient errors when the config file leaves the retries out', function () {
+    config()->set('laravel-billingo', ['api_key' => 'test-api-key']);
+    app()->forgetInstance(Billingo::class);
+    Http::preventStrayRequests();
+    Sleep::fake();
+    Http::fake([
+        '*/partners/1' => Http::response(['error' => ['message' => 'Service unavailable.']], 503),
+        '*/utils/time' => Http::response(['error' => ['message' => 'Too many requests.']], 429, ['Retry-After' => '1']),
+    ]);
+
+    expect(fn () => app(Billingo::class)->partners()->get(1))->toThrow(BillingoException::class, 'Service unavailable.');
+    Http::assertSentCount(1);
+
+    // The rate limit retries are not reduced by the missing transient error retries.
+    expect(fn () => app(Billingo::class)->utils()->serverTime())->toThrow(RateLimitException::class);
+    Http::assertSentCount(4);
+});
