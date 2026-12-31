@@ -39,6 +39,7 @@ Use this skill when a Laravel application needs to call the Billingo API v3 thro
 - properties are camelCase; dates are `CarbonImmutable`; optional fields default to `null` and are omitted from the payload
 - response enum values unknown to the package become `null` (and are left out of enum lists, e.g. `SubscriptionData::$features`), so treat nullable enum properties as possibly `null`; register `Billingo::handleUnknownEnumValuesUsing(fn ($dataClass, $property, $enum, $value) => ...)` to log them, or throw from it to fail instead
 - `PartnerData`, `ProductData` and `BankAccountData` serve both requests and responses: a fetched object can be modified and passed to `update()` (its `id` is not sent); spendings are saved with `SaveSpendingData`
+- amounts (prices, totals, quantities, conversion rates) are `float`s as in the Billingo API and are not rounded by the package; do the arithmetic with integers or `bcmath`/`brick/math`, and cast Eloquent `decimal` strings with `(float)` before passing them
 - invoice items: `ProductItemData` (saved product by id) or `CustomItemData` (ad-hoc line); receipt items: `ReceiptProductItemData` / `ReceiptCustomItemData`
 
 ### 4. Handle lists and errors

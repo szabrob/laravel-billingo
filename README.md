@@ -222,6 +222,14 @@ try {
 }
 ```
 
+### Amounts
+
+Prices, totals, VAT amounts, quantities and conversion rates are `float`s, because the Billingo API sends and expects them as JSON numbers. They are sent as given and read as received, the package does not round them.
+
+- Do arithmetic on amounts, such as summing order lines or splitting a total, with integers (e.g. fillér) or a decimal library such as `bcmath` or `brick/math` in your application, and pass the final values to the Data objects.
+- Eloquent's `decimal` casts return strings; convert them with `(float) $line->gross_unit_price` before passing them to a Data object, otherwise PHP throws a `TypeError` in files with `declare(strict_types=1)`.
+- Integer values are accepted wherever a `float` is expected, e.g. `unitPrice: 10000`.
+
 ### Unknown enum values
 
 Billingo may introduce new values (a new currency, payment method or subscription feature) before the package knows them. So that reading a response does not fail, unknown values of enum properties become `null`, and unknown items of enum lists (such as `SubscriptionData::$features`) are left out. Required enum properties of request objects (e.g. `CustomItemData::$vat`) still throw.

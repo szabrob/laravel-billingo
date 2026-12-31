@@ -21,6 +21,7 @@ use Szabrob\LaravelBillingo\Enums\Feature;
 use Szabrob\LaravelBillingo\Enums\PartnerTaxType;
 use Szabrob\LaravelBillingo\Enums\PaymentStatus;
 use Szabrob\LaravelBillingo\Enums\Round;
+use Szabrob\LaravelBillingo\Enums\UnitPriceType;
 use Szabrob\LaravelBillingo\Enums\Vat;
 
 it('omits unset values from nested payloads', function () {
@@ -43,6 +44,13 @@ it('leaves response-only fields out of payloads', function (BillingoData $data) 
     'product' => fn () => new ProductData(name: 'Tanácsadás', currency: Currency::HUF, vat: Vat::Percent27, unit: 'óra', id: 7),
     'bank account' => fn () => new BankAccountData(name: 'OTP', accountNumber: '11773016-11111111', currency: Currency::HUF, id: 7),
 ]);
+
+it('sends amounts as json numbers without rounding them', function () {
+    $item = new CustomItemData(name: 'Kávé', unitPrice: 1270.1, unitPriceType: UnitPriceType::Gross, quantity: 10000, unit: 'db', vat: Vat::Percent27);
+
+    expect(json_encode($item->toPayload()))->toContain('"unit_price":1270.1,', '"quantity":10000,')
+        ->and(CustomItemData::from(['name' => 'Kávé', 'unit_price' => 0.1, 'unit_price_type' => 'gross', 'quantity' => 3, 'unit' => 'db', 'vat' => '27%'])->unitPrice)->toBe(0.1);
+});
 
 it('keeps false and empty string values in payloads', function () {
     $settings = new DocumentSettingsData(mediatedService: false, round: Round::None, orderNumber: '');

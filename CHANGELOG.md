@@ -22,6 +22,7 @@ All notable changes to `szabrob/laravel-billingo` are documented in this file. R
 
 ### Documentation
 
+- New "Amounts" README section: amounts stay `float`s as in the Billingo API; how to do arithmetic on them and pass Eloquent `decimal` values
 - Partners, products and bank accounts use the same Data class for requests and responses; a fetched object can be modified and passed to `update()`
 - Creating a `Billingo` client with the constructor for other settings, e.g. a longer timeout
 
