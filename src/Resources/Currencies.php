@@ -12,11 +12,11 @@ final class Currencies extends Resource
 {
     public function conversionRate(Currency $from, Currency $to, ?DateTimeInterface $date = null): ConversionRateData
     {
-        $response = $this->connector->get('currencies', array_filter([
+        $response = $this->connector->get('currencies', [
             'from' => $from->value,
             'to' => $to->value,
             'date' => $date?->format('Y-m-d'),
-        ]));
+        ]);
 
         return ConversionRateData::from($this->json($response));
     }

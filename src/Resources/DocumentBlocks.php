@@ -17,11 +17,11 @@ final class DocumentBlocks extends Resource
      */
     public function list(?DocumentBlockType $type = null, int $page = 1, int $perPage = 25): PaginatedResponse
     {
-        $response = $this->connector->get('document-blocks', array_filter([
+        $response = $this->connector->get('document-blocks', [
             'page' => $page,
             'per_page' => $perPage,
             'type' => $type?->value,
-        ]));
+        ]);
 
         return PaginatedResponse::fromArray($this->json($response), DocumentBlockData::class);
     }
