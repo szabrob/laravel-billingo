@@ -45,6 +45,8 @@ All notable changes to `szabrob/laravel-billingo` are documented in this file. R
 
 ### Upgrading from v0.3.0
 
+See [UPGRADE.md](UPGRADE.md) for examples and commands that find the affected code.
+
 - A published configuration file keeps working: the new `transient_errors` section is merged from the package config, and the `BILLINGO_TRANSIENT_ERROR_*` variables work without changing it. Copy the section into your file only to edit the values there
 
 - Code that caught `Spatie\LaravelData\Exceptions\CannotCastEnum` to detect unknown values should register `Billingo::handleUnknownEnumValuesUsing()` instead
