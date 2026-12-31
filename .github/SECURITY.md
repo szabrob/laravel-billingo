@@ -4,7 +4,14 @@
 
 ## Supported Versions
 
-Only the latest major version receives security fixes.
+Security fixes are released for the latest minor version of the latest major version:
+
+| Version | Supported |
+| --- | --- |
+| 1.x | ✅ |
+| 0.x | ❌ |
+
+See [Supported versions](../README.md#supported-versions) for the supported PHP and Laravel versions.
 
 ## Reporting a Vulnerability
 

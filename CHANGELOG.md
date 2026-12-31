@@ -1,6 +1,6 @@
 # Release Notes
 
-All notable changes to `szabrob/laravel-billingo` are documented in this file. Releases follow [Semantic Versioning](https://semver.org/); while the version is `0.x`, minor releases may contain breaking changes.
+All notable changes to `szabrob/laravel-billingo` are documented in this file. Releases follow [Semantic Versioning](https://semver.org/): from `1.0`, breaking changes only come in major releases, see the [backward compatibility promise](README.md#backward-compatibility) and [UPGRADE](UPGRADE.md). In the `0.x` releases below, minor releases could contain breaking changes.
 
 ## [Unreleased](https://github.com/szabrob/laravel-billingo/compare/v0.3.0...HEAD)
 
@@ -19,7 +19,7 @@ All notable changes to `szabrob/laravel-billingo` are documented in this file. R
 - **Breaking:** `SpendingFilterData` filters by several values, as the Billingo API allows: `$category`, `$currency` and `$paymentMethod` are replaced by the lists `$categories`, `$currencies` and `$paymentMethods`, sent comma-separated
 - **Breaking:** the `Billingo` client and the resources throw a `LogicException` when they are serialized, e.g. as a property of a queued job, because the serialized value held the API key in plain text
 - **Breaking:** the Data classes, the specific exceptions (`ValidationException`, `RateLimitException`, `DocumentNotReadyException`, `ConnectionFailedException`) and the `CheckCommand` class are now `final`
-- The public API is defined in the new "Backward compatibility" README section; `Connector`, the casts, the resource and `PaginatedResponse` constructors, `BillingoFake::__construct()` and the exception factory methods are marked `@internal`
+- The public API, the handling of Billingo API changes and the supported PHP and Laravel versions are defined in the "Backward compatibility" README section; `Connector`, the casts, the resource and `PaginatedResponse` constructors, `BillingoFake::__construct()` and the exception factory methods are marked `@internal`
 
 ### Fixed
 

@@ -645,19 +645,42 @@ if (Billingo::documentExports()->poll($exportId)->state === DocumentExportState:
 
 ## Backward compatibility
 
-Releases follow [Semantic Versioning](https://semver.org/). The public API covered by this promise is:
+Releases follow [Semantic Versioning](https://semver.org/): within a major version, e.g. `1.x`, minor and patch releases do not break code that uses the public API, so `"szabrob/laravel-billingo": "^1.0"` is safe to update. Breaking changes only come in a new major version, with an entry in [UPGRADE](UPGRADE.md).
 
-- the `Billingo` facade and the `Szabrob\LaravelBillingo\Billingo` client: its constructor (use named arguments), `withApiKey()`, `handleUnknownEnumValuesUsing()` and the resource methods (`documents()`, `partners()`, …)
+### Public API
+
+The promise covers:
+
+- the `Billingo` facade and the `Szabrob\LaravelBillingo\Billingo` client: its constructor (use named arguments), `withApiKey()`, `withRequest()`, `handleUnknownEnumValuesUsing()` and the resource methods (`documents()`, `partners()`, …)
 - the public methods of the resources, the `PaginatedResponse` properties and methods, and the `Billingo::fake()` testing API
-- the Data classes in `Szabrob\LaravelBillingo\Data` (constructor parameters, properties and `toPayload()`), the enums in `Szabrob\LaravelBillingo\Enums`, and the exceptions in `Szabrob\LaravelBillingo\Exceptions`
-- the configuration keys, the `laravel-billingo-config` publish tag and the `billingo:check` command
+- the Data classes in `Szabrob\LaravelBillingo\Data` (constructor parameters, properties and `toPayload()`), the enums in `Szabrob\LaravelBillingo\Enums`, and the exception classes in `Szabrob\LaravelBillingo\Exceptions` with their codes and public methods
+- the configuration keys and their default values, the `laravel-billingo` and `laravel-billingo-config` publish tags, and the `billingo:check` command and its options
 
 Not covered:
 
 - anything marked `@internal`, such as `Connector`, the casts, the resource and `PaginatedResponse` constructors and the exception factory methods
 - extending the classes: Data classes, resources and exception subclasses are `final`, and subclasses of `Billingo` may break in minor releases
 - the order of optional parameters: use named arguments for everything after the first parameter
-- new enum cases and new optional Data properties added in minor releases, when Billingo adds them to its API
+- the wording of exception messages and of the `billingo:check` output: check the exception class, `getCode()` or `errors()` instead
+
+### Changes of the Billingo API
+
+The Data classes and enums follow the [Billingo API](https://app.swaggerhub.com/apis/Billingo/Billingo/):
+
+- **Additions** come in minor releases: new enum cases, new optional Data properties and new resource methods. Code that matches enums exhaustively, e.g. with `match` without a `default` arm, must handle new cases. Until the package knows a new value, nullable enum properties are `null`, see [Unknown enum values](#unknown-enum-values).
+- **Removals and renames** by Billingo are marked `@deprecated` in a minor release and removed in the next major release. Until then, a removed field stays `null` and a removed endpoint throws the `BillingoException` that Billingo returns.
+- **Fixes** that make a Data class match what the Billingo API really sends or accepts, e.g. a property that the API returns as a different type, come in minor or patch releases when the old behavior could not work. They are listed under **Breaking** in the [CHANGELOG](CHANGELOG.md).
+
+### Supported versions
+
+| Version | PHP | Laravel | Bug fixes | Security fixes |
+| --- | --- | --- | --- | --- |
+| 1.x | 8.3+ | 12, 13 | ✅ | ✅ |
+| 0.x | 8.3+ | 12, 13 | ❌ | ❌ |
+
+- New Laravel and PHP versions are supported in minor releases, usually soon after their release.
+- A Laravel or PHP version may be dropped in a minor release once it no longer receives security fixes from Laravel or PHP, see the [Laravel support policy](https://laravel.com/docs/releases#support-policy) and [PHP supported versions](https://www.php.net/supported-versions.php). Composer keeps installing the last release that supports your versions, so dropping a version never breaks an existing installation.
+- Bug and security fixes are released for the latest minor version of the latest major version.
 
 ## Changelog
 
