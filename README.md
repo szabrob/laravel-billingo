@@ -333,14 +333,16 @@ Event::listen(function (ResponseReceived $event) {
 ```
 
 - Do not log the request headers: the `X-API-KEY` header holds your API key. Request and response bodies hold your partners' names, addresses, e-mail addresses and tax numbers, so log them only where that is allowed.
-- [Telescope](https://laravel.com/docs/telescope) records Billingo requests in its HTTP Client tab, **including the `X-API-KEY` header**, because it only hides the `authorization` header by default. Hide it in your `TelescopeServiceProvider`, outside the `local` environment check of `hideSensitiveRequestDetails()` so it is hidden locally as well:
-
-  ```php
-  Telescope::hideRequestHeaders(['x-api-key']);
-  ```
-
+- [Telescope](https://laravel.com/docs/telescope) records Billingo requests in its HTTP Client tab. It only hides the `authorization` header by default, so the package adds the `x-api-key` header to `Telescope::hideRequestHeaders()` when Telescope is installed (this hides the header of your application's incoming requests too).
 - [Pulse](https://laravel.com/docs/pulse) lists slow Billingo requests on its slow outgoing requests card. Group them by endpoint with the `groups` option of the `SlowOutgoingRequests` recorder, e.g. `'#^https://api\.billingo\.hu/v3/(.*?)/\d+#' => 'billingo: \1/*'`.
 - Failed requests throw a [`BillingoException`](#error-handling), which Laravel reports like any other exception. Its message describes the error (a `ValidationException` lists the failed fields), and the response is available on `$exception->response`.
+
+### Keeping the API key secret
+
+- The API key is masked in `dump()`, `dd()`, `var_dump()` and `print_r()` output of the client and the resources, and is marked `#[\SensitiveParameter]`, so it is left out of stack traces.
+- The client and the resources cannot be serialized, because the serialized value would hold the API key: storing them in a property of a queued job or in the cache throws a `LogicException`. Resolve the client where you use it, e.g. call `Billingo::...` or inject `Billingo` in the `handle()` method of the job.
+- `$exception->response` of a `BillingoException` does not hold the sent request, so dumping it does not show the API key (`effectiveUri()` and `handlerStats()` are empty). The previous exceptions of a `ConnectionFailedException` are Laravel's and Guzzle's originals, and dumping them in depth, e.g. with `dd($exception)`, shows the sent request headers, as for every Laravel HTTP request.
+- `php artisan billingo:check --key=...` puts the key in your shell history; prefer checking the configured key.
 
 ### Testing
 

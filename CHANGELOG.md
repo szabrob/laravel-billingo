@@ -9,6 +9,7 @@ All notable changes to `szabrob/laravel-billingo` are documented in this file. R
 - `Billingo::handleUnknownEnumValuesUsing()` registers a callback that is called with the data class, property, enum class and raw value when a Billingo response contains an enum value the package does not know; throw from it to fail on unknown values
 - Opt-in retries of `GET` requests that fail with a connection error or a server error (HTTP 5xx), with an exponential delay and `Retry-After` support: configure `transient_errors.retries` (`BILLINGO_TRANSIENT_ERROR_RETRIES`, default `0`) and `transient_errors.delay` (`BILLINGO_TRANSIENT_ERROR_DELAY`, default `500` ms), or the new `transientErrorRetries` and `transientErrorDelay` constructor parameters of `Billingo`. Requests that create or change data are never retried
 - `Billingo::withRequest()` returns a client that customizes every HTTP request with a callback (proxy, headers, Guzzle middleware, timeout); extend the container binding to apply it to the configured client. The callbacks are kept by `withApiKey()` and `Billingo::fake()`
+- When Telescope is installed, the `x-api-key` header is added to `Telescope::hideRequestHeaders()`, so Telescope no longer stores the API key of Billingo requests in plain text
 - `EmailType::BusinessExtra` and `SpendingItemData::$category`, added to the Billingo API spec 3.0.15
 
 ### Changed
@@ -16,17 +17,21 @@ All notable changes to `szabrob/laravel-billingo` are documented in this file. R
 - **Breaking:** enum values that are not part of the Billingo API spec no longer throw `CannotCastEnum` when building response objects: nullable enum properties become `null` and unknown items of enum lists (e.g. `SubscriptionData::$features`) are left out, so new values introduced by Billingo do not break reading responses. Required enum properties still throw
 - **Breaking:** the optional filter is now the first parameter of every `list()` method, matching `documents()` and `spendings()` and the `lazy()` methods: `partners()->list(?string $query, int $page, int $perPage)`, `products()->list(?string $query, int $page, int $perPage)` and `documentBlocks()->list(?DocumentBlockType $type, int $page, int $perPage)`
 - **Breaking:** `SpendingFilterData` filters by several values, as the Billingo API allows: `$category`, `$currency` and `$paymentMethod` are replaced by the lists `$categories`, `$currencies` and `$paymentMethods`, sent comma-separated
+- **Breaking:** the `Billingo` client and the resources throw a `LogicException` when they are serialized, e.g. as a property of a queued job, because the serialized value held the API key in plain text
 - **Breaking:** the Data classes, the specific exceptions (`ValidationException`, `RateLimitException`, `DocumentNotReadyException`, `ConnectionFailedException`) and the `CheckCommand` class are now `final`
 - The public API is defined in the new "Backward compatibility" README section; `Connector`, the casts, the resource and `PaginatedResponse` constructors, `BillingoFake::__construct()` and the exception factory methods are marked `@internal`
 
 ### Fixed
 
 - The `id` of a fetched `PartnerData`, `ProductData` or `BankAccountData` is no longer sent in the payload when the object is passed to `update()`, `create()` or `guess()`, because it is read-only in the Billingo API
+- The API key was shown by `dump()`, `dd()`, `var_dump()` and `print_r()` of the client and the resources; it is masked now, and marked `#[\SensitiveParameter]` to keep it out of stack traces
+- The response of a `BillingoException` held the sent request with the `X-API-KEY` header in its transfer stats; they are removed, so `$exception->response->effectiveUri()` and `handlerStats()` are empty
 - `documents()->publicUrl()` throws a `BillingoException` instead of returning an empty string when Billingo returns no link
 
 ### Documentation
 
-- New "Logging and monitoring" README section: logging Billingo requests with the HTTP client events, hiding the `X-API-KEY` header in Telescope, grouping requests in Pulse
+- New "Logging and monitoring" README section: logging Billingo requests with the HTTP client events, Telescope, grouping requests in Pulse
+- New "Keeping the API key secret" README section
 - The bank sync endpoints of the Billingo API are a preview and not supported yet
 - New "Amounts" README section: amounts stay `float`s as in the Billingo API; how to do arithmetic on them and pass Eloquent `decimal` values
 - Partners, products and bank accounts use the same Data class for requests and responses; a fetched object can be modified and passed to `update()`
@@ -39,6 +44,7 @@ All notable changes to `szabrob/laravel-billingo` are documented in this file. R
 - Code that caught `Spatie\LaravelData\Exceptions\CannotCastEnum` to detect unknown values should register `Billingo::handleUnknownEnumValuesUsing()` instead
 - Calls of `partners()->list()`, `products()->list()` or `documentBlocks()->list()` with positional arguments (e.g. `list(2, 50)`) must pass the filter first or use named arguments: `list(page: 2, perPage: 50)`
 - Replace `new SpendingFilterData(category: $category, currency: $currency, paymentMethod: $method)` with `new SpendingFilterData(categories: [$category], currencies: [$currency], paymentMethods: [$method])`
+- Resolve the Billingo client in the `handle()` method of queued jobs instead of storing it in a job property
 - Classes extending a package Data class or exception must use composition instead, e.g. wrap or map the Data object in your own class
 
 ## [v0.3.0](https://github.com/szabrob/laravel-billingo/compare/v0.2.0...v0.3.0) - 2026-11-10

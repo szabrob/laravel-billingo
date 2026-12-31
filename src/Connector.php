@@ -10,6 +10,8 @@ use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
+use LogicException;
+use SensitiveParameter;
 use Szabrob\LaravelBillingo\Exceptions\BillingoException;
 use Szabrob\LaravelBillingo\Exceptions\ConnectionFailedException;
 use Throwable;
@@ -22,6 +24,7 @@ use Throwable;
 final class Connector
 {
     public function __construct(
+        #[SensitiveParameter]
         private readonly ?string $apiKey,
         private readonly string $baseUrl,
         private readonly int $timeout,
@@ -32,6 +35,40 @@ final class Connector
         /** @var list<Closure(PendingRequest): mixed> */
         private readonly array $requestCallbacks = [],
     ) {}
+
+    /**
+     * Mask an API key for debug output.
+     */
+    public static function mask(?string $apiKey): ?string
+    {
+        return $apiKey === null || $apiKey === '' ? $apiKey : '********';
+    }
+
+    public static function cannotSerialize(string $class): LogicException
+    {
+        return new LogicException(sprintf(
+            'The %s cannot be serialized, because it holds the Billingo API key. Resolve the client where you use it, e.g. in the handle() method of a queued job, instead of storing it in a property.',
+            $class,
+        ));
+    }
+
+    /**
+     * Show the connector in dump(), dd(), var_dump() and print_r() without revealing the API key.
+     *
+     * @return array<string, mixed>
+     */
+    public function __debugInfo(): array
+    {
+        return [...(array) $this, "\0".self::class."\0apiKey" => self::mask($this->apiKey)];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function __serialize(): array
+    {
+        throw self::cannotSerialize(self::class);
+    }
 
     /**
      * @param  array<string, mixed>  $query

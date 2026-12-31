@@ -39,6 +39,8 @@ class BillingoServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->hideApiKeyFromTelescope();
+
         if (! $this->app->runningInConsole()) {
             return;
         }
@@ -50,5 +52,17 @@ class BillingoServiceProvider extends ServiceProvider
         $this->commands([
             CheckCommand::class,
         ]);
+    }
+
+    /**
+     * Telescope records the headers of outgoing requests and only hides the authorization header by default.
+     */
+    private function hideApiKeyFromTelescope(): void
+    {
+        $hideRequestHeaders = ['Laravel\\Telescope\\Telescope', 'hideRequestHeaders'];
+
+        if (is_callable($hideRequestHeaders)) {
+            $hideRequestHeaders(['x-api-key']);
+        }
     }
 }

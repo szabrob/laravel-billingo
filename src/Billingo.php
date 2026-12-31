@@ -7,6 +7,7 @@ namespace Szabrob\LaravelBillingo;
 use BackedEnum;
 use Closure;
 use Illuminate\Http\Client\PendingRequest;
+use SensitiveParameter;
 use Szabrob\LaravelBillingo\Resources\BankAccounts;
 use Szabrob\LaravelBillingo\Resources\Currencies;
 use Szabrob\LaravelBillingo\Resources\DocumentBlocks;
@@ -46,6 +47,7 @@ class Billingo
      * @param  int  $transientErrorDelay  The delay in milliseconds before the first retry of a transient error; doubled for every further retry.
      */
     public function __construct(
+        #[SensitiveParameter]
         protected ?string $apiKey,
         protected string $baseUrl = 'https://api.billingo.hu/v3',
         protected int $timeout = 30,
@@ -72,7 +74,7 @@ class Billingo
     /**
      * Get a client instance that uses the given API key instead of the configured one.
      */
-    public function withApiKey(string $apiKey): static
+    public function withApiKey(#[SensitiveParameter] string $apiKey): static
     {
         $client = clone $this;
         $client->apiKey = $apiKey;
@@ -150,6 +152,29 @@ class Billingo
     public function utils(): Utils
     {
         return new Utils($this->connector());
+    }
+
+    /**
+     * Show the client in dump(), dd(), var_dump() and print_r() without revealing the API key.
+     *
+     * The keys are the mangled property names of (array) casting, so dumpers replace the real
+     * property instead of adding a virtual one next to it.
+     *
+     * @return array<string, mixed>
+     */
+    public function __debugInfo(): array
+    {
+        return [...(array) $this, "\0*\0apiKey" => Connector::mask($this->apiKey)];
+    }
+
+    /**
+     * The client holds the API key, so it is not serialized into queue payloads or caches.
+     *
+     * @return array<string, mixed>
+     */
+    public function __serialize(): array
+    {
+        throw Connector::cannotSerialize(static::class);
     }
 
     /**

@@ -16,6 +16,11 @@ class BillingoException extends RuntimeException
         public readonly ?Response $response = null,
         ?Throwable $previous = null,
     ) {
+        // The transfer stats hold the sent request, whose X-API-KEY header would show up when the response is dumped.
+        if ($response !== null) {
+            $response->transferStats = null;
+        }
+
         parent::__construct($message, $code, $previous);
     }
 
