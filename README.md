@@ -128,10 +128,14 @@ $partner = Billingo::partners()->create(new PartnerData(
     taxType: PartnerTaxType::HasTaxNumber,
 ));
 
-Billingo::partners()->get($partner->id);
+$partner = Billingo::partners()->get($partner->id);
+$partner->emails = ['invoices@example.com'];
 Billingo::partners()->update($partner->id, $partner);
+
 Billingo::partners()->delete($partner->id);
 ```
+
+Partners, products and bank accounts use the same Data class for requests and responses, as in the Billingo API spec, so a fetched object can be modified and passed to `update()`. Fields that Billingo only returns, such as `id`, are left out of the request payload. Spendings have a separate `SaveSpendingData` class, because the spec has a separate schema for saving them.
 
 ### Listing and pagination
 

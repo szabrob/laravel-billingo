@@ -7,6 +7,8 @@ namespace Szabrob\LaravelBillingo\Data;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\DataPipeline;
 use Spatie\LaravelData\DataPipes\CastPropertiesDataPipe;
+use Spatie\LaravelData\Support\DataConfig;
+use Szabrob\LaravelBillingo\Attributes\ResponseOnly;
 use Szabrob\LaravelBillingo\Support\UnknownEnumValuesDataPipe;
 
 abstract class BillingoData extends Data
@@ -22,13 +24,22 @@ abstract class BillingoData extends Data
     }
 
     /**
-     * Transform the data object into a Billingo API payload, omitting unset (null) values.
+     * Transform the data object into a Billingo API payload, omitting unset (null) values and the
+     * properties marked #[ResponseOnly], such as the ID of a partner fetched before updating it.
      *
      * @return array<string, mixed>
      */
     public function toPayload(): array
     {
-        return self::withoutNulls($this->toArray());
+        $payload = $this->toArray();
+
+        foreach (app(DataConfig::class)->getDataClass(static::class)->properties as $property) {
+            if ($property->attributes->has(ResponseOnly::class)) {
+                unset($payload[$property->outputMappedName ?? $property->name]);
+            }
+        }
+
+        return self::withoutNulls($payload);
     }
 
     /**

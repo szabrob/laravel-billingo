@@ -6,6 +6,7 @@ namespace Szabrob\LaravelBillingo\Data\Products;
 
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use Szabrob\LaravelBillingo\Attributes\ResponseOnly;
 use Szabrob\LaravelBillingo\Data\BillingoData;
 use Szabrob\LaravelBillingo\Enums\Currency;
 use Szabrob\LaravelBillingo\Enums\Entitlement;
@@ -19,6 +20,7 @@ final class ProductData extends BillingoData
         public Currency $currency,
         public Vat $vat,
         public string $unit,
+        #[ResponseOnly]
         public ?int $id = null,
         public ?string $comment = null,
         public ?float $netUnitPrice = null,

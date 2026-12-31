@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Szabrob\LaravelBillingo\Data\Partners\PartnerData;
 use Szabrob\LaravelBillingo\Data\Shared\AddressData;
@@ -101,4 +102,17 @@ it('updates, guesses and deletes partners', function () {
     assertBillingoRequest('PUT', 'partners/42');
     assertBillingoRequest('POST', 'partners/guess');
     assertBillingoRequest('DELETE', 'partners/42');
+});
+
+it('updates a fetched partner without sending its id', function () {
+    Http::fake(['*' => Http::response(billingoFixture('partner'))]);
+
+    $partner = Billingo::partners()->get(42);
+    $partner->name = 'Teszt Kft. (renamed)';
+
+    Billingo::partners()->update(42, $partner);
+
+    Http::assertSent(fn (Request $request): bool => $request->method() === 'PUT'
+        && $request['name'] === 'Teszt Kft. (renamed)'
+        && ! array_key_exists('id', $request->data()));
 });

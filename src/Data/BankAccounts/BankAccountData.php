@@ -6,6 +6,7 @@ namespace Szabrob\LaravelBillingo\Data\BankAccounts;
 
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use Szabrob\LaravelBillingo\Attributes\ResponseOnly;
 use Szabrob\LaravelBillingo\Data\BillingoData;
 use Szabrob\LaravelBillingo\Enums\Currency;
 
@@ -16,6 +17,7 @@ final class BankAccountData extends BillingoData
         public string $name,
         public string $accountNumber,
         public Currency $currency,
+        #[ResponseOnly]
         public ?int $id = null,
         public ?string $accountNumberIban = null,
         public ?string $swift = null,

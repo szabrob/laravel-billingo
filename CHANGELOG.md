@@ -15,8 +15,13 @@ All notable changes to `szabrob/laravel-billingo` are documented in this file. R
 - **Breaking:** the Data classes, the specific exceptions (`ValidationException`, `RateLimitException`, `DocumentNotReadyException`, `ConnectionFailedException`) and the `CheckCommand` class are now `final`
 - The public API is defined in the new "Backward compatibility" README section; `Connector`, the casts, the resource and `PaginatedResponse` constructors, `BillingoFake::__construct()` and the exception factory methods are marked `@internal`
 
+### Fixed
+
+- The `id` of a fetched `PartnerData`, `ProductData` or `BankAccountData` is no longer sent in the payload when the object is passed to `update()`, `create()` or `guess()`, because it is read-only in the Billingo API
+
 ### Documentation
 
+- Partners, products and bank accounts use the same Data class for requests and responses; a fetched object can be modified and passed to `update()`
 - Creating a `Billingo` client with the constructor for other settings, e.g. a longer timeout
 
 ### Upgrading from v0.3.0

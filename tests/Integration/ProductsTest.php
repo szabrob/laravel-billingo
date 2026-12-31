@@ -50,3 +50,21 @@ it('creates, reads, updates, lists and deletes a product', function () {
 
     expect(fn () => Billingo::products()->get($id))->toThrow(BillingoException::class);
 });
+
+it('updates a fetched and modified product', function () {
+    $name = sandboxName('product');
+    $id = (int) Billingo::products()->create(new ProductData(name: $name, currency: Currency::HUF, vat: Vat::Percent27, unit: 'db', netUnitPrice: 1000))->id;
+
+    try {
+        $product = Billingo::products()->get($id);
+        $product->name = $name.' renamed';
+
+        $updated = Billingo::products()->update($id, $product);
+
+        expect($updated->id)->toBe($id)
+            ->and($updated->name)->toBe($name.' renamed')
+            ->and($updated->netUnitPrice)->toEqual(1000);
+    } finally {
+        Billingo::products()->delete($id);
+    }
+});

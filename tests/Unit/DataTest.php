@@ -5,18 +5,23 @@ declare(strict_types=1);
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Exceptions\CannotCastEnum;
 use Szabrob\LaravelBillingo\Billingo;
+use Szabrob\LaravelBillingo\Data\BankAccounts\BankAccountData;
+use Szabrob\LaravelBillingo\Data\BillingoData;
 use Szabrob\LaravelBillingo\Data\Documents\CustomItemData;
 use Szabrob\LaravelBillingo\Data\Documents\DocumentData;
 use Szabrob\LaravelBillingo\Data\Documents\DocumentSettingsData;
 use Szabrob\LaravelBillingo\Data\Organization\SubscriptionData;
 use Szabrob\LaravelBillingo\Data\Partners\PartnerData;
+use Szabrob\LaravelBillingo\Data\Products\ProductData;
 use Szabrob\LaravelBillingo\Data\Shared\AddressData;
 use Szabrob\LaravelBillingo\Enums\Country;
+use Szabrob\LaravelBillingo\Enums\Currency;
 use Szabrob\LaravelBillingo\Enums\DocumentType;
 use Szabrob\LaravelBillingo\Enums\Feature;
 use Szabrob\LaravelBillingo\Enums\PartnerTaxType;
 use Szabrob\LaravelBillingo\Enums\PaymentStatus;
 use Szabrob\LaravelBillingo\Enums\Round;
+use Szabrob\LaravelBillingo\Enums\Vat;
 
 it('omits unset values from nested payloads', function () {
     $partner = new PartnerData(
@@ -29,6 +34,15 @@ it('omits unset values from nested payloads', function () {
         'address' => ['country_code' => 'HU', 'post_code' => '1111', 'city' => 'Budapest', 'address' => 'Fő utca 1.'],
     ]);
 });
+
+it('leaves response-only fields out of payloads', function (BillingoData $data) {
+    expect($data->toPayload())->not->toHaveKey('id')
+        ->and($data->toArray())->toHaveKey('id', 7);
+})->with([
+    'partner' => fn () => new PartnerData(id: 7, name: 'Teszt Kft.'),
+    'product' => fn () => new ProductData(name: 'Tanácsadás', currency: Currency::HUF, vat: Vat::Percent27, unit: 'óra', id: 7),
+    'bank account' => fn () => new BankAccountData(name: 'OTP', accountNumber: '11773016-11111111', currency: Currency::HUF, id: 7),
+]);
 
 it('keeps false and empty string values in payloads', function () {
     $settings = new DocumentSettingsData(mediatedService: false, round: Round::None, orderNumber: '');

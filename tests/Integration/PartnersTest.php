@@ -8,6 +8,7 @@ use Szabrob\LaravelBillingo\Data\Shared\AddressData;
 use Szabrob\LaravelBillingo\Enums\Country;
 use Szabrob\LaravelBillingo\Enums\PartnerTaxType;
 use Szabrob\LaravelBillingo\Exceptions\BillingoException;
+use Szabrob\LaravelBillingo\Exceptions\ValidationException;
 use Szabrob\LaravelBillingo\Facades\Billingo;
 
 beforeEach(fn () => sandbox());
@@ -65,4 +66,38 @@ it('creates, reads, updates, lists and deletes a partner', function () {
     }
 
     expect(fn () => Billingo::partners()->get($id))->toThrow(BillingoException::class);
+});
+
+it('updates a fetched and modified partner', function () {
+    $id = (int) sandboxPartner()->id;
+
+    try {
+        $partner = Billingo::partners()->get($id);
+        $partner->name .= ' renamed';
+
+        $updated = Billingo::partners()->update($id, $partner);
+
+        expect($updated->id)->toBe($id)
+            ->and($updated->name)->toBe($partner->name)
+            ->and($updated->address?->city)->toBe('Budapest');
+    } finally {
+        Billingo::partners()->delete($id);
+    }
+});
+
+/*
+ * Probe: the API spec marks no partner field as required, so PartnerData has no required constructor
+ * parameters. This reports what Billingo actually requires; once known, make those fields required in
+ * PartnerData (see docs/roadmap-v1.md) and turn this probe into a regular test.
+ */
+it('reports which partner fields billingo requires', function () {
+    try {
+        $partner = Billingo::partners()->create(new PartnerData);
+    } catch (ValidationException $exception) {
+        $this->markTestIncomplete('Billingo requires these partner fields: '.implode(', ', array_keys($exception->errors())).'. '.$exception->getMessage());
+    }
+
+    Billingo::partners()->delete((int) $partner->id);
+
+    $this->markTestIncomplete('Billingo accepted a partner without any field.');
 });
