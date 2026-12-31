@@ -44,6 +44,46 @@ it('matches endpoints by http method', function () {
         ->and(BillingoFacade::partners()->update(1, new PartnerData(name: 'Updated'))->name)->toBe('Updated');
 });
 
+it('normalizes the endpoint patterns', function (string $endpoint) {
+    BillingoFacade::fake([$endpoint => ['id' => 1, 'name' => 'Matched']]);
+
+    expect(BillingoFacade::partners()->get(1)->name)->toBe('Matched');
+
+    BillingoFacade::assertSent($endpoint);
+})->with([
+    'lowercase method' => ['get partners/*'],
+    'slashes' => ['/partners/1/'],
+    'whitespace' => ["  GET   partners/1\n"],
+]);
+
+it('works with a base url that ends with a slash', function () {
+    config()->set('laravel-billingo.base_url', 'https://api.billingo.hu/v3/');
+    app()->forgetInstance(Billingo::class);
+    BillingoFacade::clearResolvedInstances();
+    BillingoFacade::fake(['partners/*' => ['id' => 1, 'name' => 'Matched']]);
+
+    expect(BillingoFacade::partners()->get(1)->name)->toBe('Matched');
+
+    BillingoFacade::assertSent('GET partners/1');
+});
+
+it('responds with invokable objects and empty responses', function () {
+    BillingoFacade::fake([
+        'partners/*' => new class
+        {
+            /** @return array<string, mixed> */
+            public function __invoke(Request $request): array
+            {
+                return ['id' => 1, 'name' => 'From '.$request->method()];
+            }
+        },
+        'documents/*/payments' => null,
+    ]);
+
+    expect(BillingoFacade::partners()->get(1)->name)->toBe('From GET')
+        ->and(BillingoFacade::documents()->payments(1))->toHaveCount(0);
+});
+
 it('ignores the query string when matching list endpoints', function () {
     BillingoFacade::fake([
         'partners' => ['data' => [new PartnerData(id: 1, name: 'Example Ltd.')], 'total' => 1, 'current_page' => 1, 'last_page' => 1],
@@ -108,6 +148,7 @@ it('does not fake requests to other hosts', function () {
     expect(Http::get('https://example.test/ping')->body())->toBe('other');
 
     BillingoFacade::assertNothingSent();
+    BillingoFacade::assertNotSent('ping');
 });
 
 it('gives priority to responses added by a later fake call', function () {

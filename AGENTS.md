@@ -16,6 +16,7 @@ This repository is a Laravel package. Keep the package focused, idiomatic, and e
 - Formatting check: `composer lint:check`
 - Static analysis: `composer analyse`
 - Pest tests: `composer test:unit`
+- Mutation testing (needs PCOV or Xdebug, not part of `composer test`): `composer test:mutate`
 - Workbench build: `composer build`
 - Workbench server: `composer serve`
 

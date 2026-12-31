@@ -28,12 +28,12 @@ final class Connector
         private readonly ?string $apiKey,
         private readonly string $baseUrl,
         private readonly int $timeout,
-        private readonly int $retries = 0,
-        private readonly int $maxRetryDelay = 10,
-        private readonly int $transientErrorRetries = 0,
-        private readonly int $transientErrorDelay = 500,
+        private readonly int $retries,
+        private readonly int $maxRetryDelay,
+        private readonly int $transientErrorRetries,
+        private readonly int $transientErrorDelay,
         /** @var list<Closure(PendingRequest): mixed> */
-        private readonly array $requestCallbacks = [],
+        private readonly array $requestCallbacks,
     ) {}
 
     /**

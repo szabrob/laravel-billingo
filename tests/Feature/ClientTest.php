@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 use Szabrob\LaravelBillingo\Billingo;
 use Szabrob\LaravelBillingo\Exceptions\BillingoException;
 use Szabrob\LaravelBillingo\Exceptions\ConnectionFailedException;
@@ -45,6 +47,38 @@ it('can switch the api key at runtime without changing the default client', func
     expect($keys)->toBe([['other-key'], ['test-api-key']]);
 });
 
+it('uses the documented defaults when created with the constructor', function () {
+    Sleep::fake();
+    Http::fake([
+        '*/utils/time' => Http::response(['error' => ['message' => 'Too many requests.']], 429, ['Retry-After' => '10']),
+        '*/partners/1' => Http::response(['error' => ['message' => 'Service unavailable.']], 503),
+        '*/organization' => Http::response(['error' => ['message' => 'Too many requests.']], 429, ['Retry-After' => '11']),
+    ]);
+    $options = [];
+    $client = (new Billingo(apiKey: 'constructor-key'))->withRequest(function (PendingRequest $request) use (&$options): void {
+        $options = $request->getOptions();
+    });
+
+    expect(fn () => $client->utils()->serverTime())->toThrow(RateLimitException::class)
+        ->and(fn () => $client->partners()->get(1))->toThrow(BillingoException::class, 'Service unavailable.')
+        ->and(fn () => $client->organization()->get())->toThrow(RateLimitException::class)
+        ->and($options['timeout'] ?? null)->toBe(30);
+
+    // Two rate limit retries, waiting up to 10 seconds; server errors are not retried.
+    Http::assertSentCount(5);
+    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.billingo.hu/v3/utils/time');
+});
+
+it('throws when the api key is empty', function (?string $apiKey) {
+    try {
+        (new Billingo(apiKey: $apiKey))->utils()->serverTime();
+        $this->fail('Expected a Billingo exception.');
+    } catch (BillingoException $exception) {
+        expect($exception->getMessage())->toStartWith('The Billingo API key is not configured.')
+            ->and($exception->getCode())->toBe(0);
+    }
+})->with(['null' => [null], 'empty string' => ['']]);
+
 it('throws when no api key is configured', function () {
     config()->set('laravel-billingo.api_key', null);
     app()->forgetInstance(Billingo::class);
@@ -82,6 +116,14 @@ it('includes the response body in validation messages when the errors cannot be 
         'Validation Failed Response: {"error":{"message":"Validation Failed","details":{"items.0.vat":"invalid"}}}',
     ],
     'only a message' => [['error' => ['message' => 'Validation Failed']], 'Validation Failed'],
+    'only a top-level message' => [['message' => 'Validation Failed'], 'Validation Failed'],
+    'malformed errors' => [
+        ['message' => 'Invalid.', 'errors' => [['field' => 'name'], ['message' => 'No field.'], 'text']],
+        'Invalid. Response: {"message":"Invalid.","errors":[{"field":"name"},{"message":"No field."},"text"]}',
+    ],
+    'text body' => ['Validation Failed', 'Billingo API request failed with status 422. Response: Validation Failed'],
+    'whitespace body' => ["  \n", 'Billingo API request failed with status 422.'],
+    'long body' => [str_repeat('x', 600), 'Billingo API request failed with status 422. Response: '.str_repeat('x', 500).'...'],
 ]);
 
 it('throws a rate limit exception with the retry delay', function () {
@@ -113,6 +155,7 @@ it('throws a billingo exception for other failed responses', function (int $stat
     'payment required' => [402, ['error' => ['message' => 'Subscription expired.']], 'Subscription expired.'],
     'not found' => [404, ['error' => ['message' => 'Not found.']], 'Not found.'],
     'server error without body' => [500, '', 'Billingo API request failed with status 500.'],
+    'server error with an empty message' => [500, ['error' => ['message' => '']], 'Billingo API request failed with status 500.'],
 ]);
 
 it('throws when a json response was expected but not returned', function () {

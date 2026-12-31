@@ -198,9 +198,11 @@ it('downloads the document pdf', function () {
     Http::fake(['*' => Http::response('%PDF-1.7', 200, ['Content-Type' => 'application/pdf'])]);
 
     expect(Billingo::documents()->download(5))->toBe('%PDF-1.7')
-        ->and(Billingo::documents()->posPrint(5, 58))->toBe('%PDF-1.7');
+        ->and(Billingo::documents()->posPrint(5, 58))->toBe('%PDF-1.7')
+        ->and(Billingo::documents()->posPrint(6))->toBe('%PDF-1.7');
     assertBillingoRequest('GET', 'documents/5/download');
     assertBillingoRequest('GET', 'documents/5/print/pos?size=58');
+    assertBillingoRequest('GET', 'documents/6/print/pos?size=80');
 });
 
 it('throws when the pdf is not generated yet', function () {
@@ -229,11 +231,11 @@ it('reads the public url, nav status and reminders', function () {
         ->and($reminders->sentReminders[0]->status?->date?->format('H:i') ?? null)->toBe('10:00');
 });
 
-it('fails when billingo returns no public url', function () {
-    Http::fake(['*' => Http::response(['public_url' => null])]);
+it('fails when billingo returns no public url', function (?string $url) {
+    Http::fake(['*' => Http::response(['public_url' => $url])]);
 
     Billingo::documents()->publicUrl(5);
-})->throws(BillingoException::class, 'Billingo did not return a public URL for document 5.');
+})->with(['null' => [null], 'empty' => ['']])->throws(BillingoException::class, 'Billingo did not return a public URL for document 5.');
 
 it('manages document payments', function () {
     $payment = ['date' => '2026-11-10', 'price' => 12700, 'payment_method' => 'wire_transfer', 'voucher_number' => null, 'conversion_rate' => 1];

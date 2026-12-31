@@ -90,6 +90,10 @@
         "test:unit": [
             "vendor/bin/pest --parallel"
         ],
+        "test:mutate": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php vendor/bin/pest --mutate --everything --parallel --min=85 --no-cache"
+        ],
         "test:integration": [
             "Composer\\Config::disableProcessTimeout",
             "vendor/bin/pest tests/Integration"

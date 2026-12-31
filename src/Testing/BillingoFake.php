@@ -87,7 +87,7 @@ final class BillingoFake extends Billingo
 
         return Http::recorded(fn (Request $request): bool => $this->path($request) !== null)
             ->map(fn (array $pair): Request => $pair[0])
-            ->filter(fn (Request $request): bool => ($endpoint === null || $this->matches($endpoint, $request))
+            ->filter(fn (Request $request): bool => ($endpoint === null || $this->matches($endpoint, $request->method(), (string) $this->path($request)))
                 && ($callback === null || $callback($request)))
             ->values();
     }
@@ -135,12 +135,14 @@ final class BillingoFake extends Billingo
      */
     private function respond(Request $request): ?PromiseInterface
     {
-        if ($this->path($request) === null) {
+        $path = $this->path($request);
+
+        if ($path === null) {
             return null;
         }
 
         foreach ($this->responses as $endpoint => $response) {
-            if ($this->matches($endpoint, $request)) {
+            if ($this->matches($endpoint, $request->method(), $path)) {
                 return $this->toResponse($response, $request);
             }
         }
@@ -152,7 +154,7 @@ final class BillingoFake extends Billingo
     {
         return match (true) {
             $response instanceof PromiseInterface => $response,
-            $response instanceof Closure, is_object($response) && is_callable($response) => $this->toResponse($response($request), $request),
+            is_object($response) && is_callable($response) => $this->toResponse($response($request), $request),
             $response instanceof BillingoData => Http::response($response->toArray()),
             is_array($response), is_string($response) => Http::response($response),
             $response === null => Http::response([]),
@@ -163,21 +165,15 @@ final class BillingoFake extends Billingo
     /**
      * Determine if the request matches an endpoint pattern like "documents/*" or "POST documents/*\/send".
      */
-    private function matches(string $endpoint, Request $request): bool
+    private function matches(string $endpoint, string $requestMethod, string $path): bool
     {
-        $path = $this->path($request);
-
-        if ($path === null) {
-            return false;
-        }
-
         $method = null;
 
         if (preg_match('/^(GET|POST|PUT|PATCH|DELETE)\s+(.*)$/i', trim($endpoint), $parts) === 1) {
             [, $method, $endpoint] = $parts;
         }
 
-        return ($method === null || strtoupper($method) === $request->method())
+        return ($method === null || strtoupper($method) === $requestMethod)
             && Str::is(trim($endpoint, " \n\r\t\v\0/"), $path);
     }
 

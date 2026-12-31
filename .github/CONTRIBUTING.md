@@ -42,6 +42,15 @@ Run all tests:
 composer test
 ```
 
+## Mutation Testing
+
+`composer test:mutate` runs Pest's mutation testing on the whole `src` directory and fails below a score of 85%. It is not part of `composer test`, takes about a minute and needs PCOV or Xdebug (`XDEBUG_MODE=coverage`) in the PHP that runs Composer. When you change the request, retry, fake or error handling code, run it and cover the reported untested mutations with tests.
+
+Some mutations cannot be caught and stay reported as untested:
+
+- Equivalent mutations, such as the trailing slashes of the base URL (Laravel's HTTP client normalizes them) or the number of HTTP client tries (the retry callback limits the retries anyway).
+- Default parameter values that `tests/Unit/ResourceSignaturesTest.php` checks by reflection: Pest only runs the tests that execute a mutated line.
+
 ## Integration Tests
 
 `tests/Integration` calls the real Billingo API. These tests are not part of `composer test` and are skipped unless an API key is set. Use a **dedicated Billingo test account**, never a production account: the tests create and delete partners, products, bank accounts, spendings and drafts.

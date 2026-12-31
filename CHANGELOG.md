@@ -40,6 +40,7 @@ All notable changes to `szabrob/laravel-billingo` are documented in this file. R
 
 ### Maintenance
 
+- `composer test:mutate` runs mutation testing with a minimum score of 85% (86.8% now, up from 75.4%), see `.github/CONTRIBUTING.md`
 - Response fixtures can be recorded from a Billingo test account with `BILLINGO_RECORD_FIXTURES=true composer test:integration`; `tests/Unit/ResponseFixturesTest.php` checks that the Data classes model every recorded field, see `.github/CONTRIBUTING.md`
 
 ### Upgrading from v0.3.0

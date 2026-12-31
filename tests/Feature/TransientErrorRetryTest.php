@@ -143,3 +143,28 @@ it('counts rate limit and transient error retries separately', function () {
 
     Http::assertSentCount(3);
 });
+
+it('retries server errors that ask to wait exactly the maximum delay', function () {
+    retryTransientErrors(retries: 1);
+    Http::fake(['*' => Http::sequence()
+        ->pushResponse(serverError(503, ['Retry-After' => '10']))
+        ->push(['epoch' => 1]),
+    ]);
+
+    expect(BillingoFacade::utils()->serverTime()->epoch)->toBe(1);
+
+    Sleep::assertSequence([Sleep::for(10)->seconds()]);
+});
+
+it('retries server errors without a retry-after header when the maximum delay is zero', function () {
+    retryTransientErrors(retries: 1, delay: 100);
+    config()->set('laravel-billingo.rate_limit.max_delay', 0);
+    Http::fake(['*' => Http::sequence()
+        ->pushResponse(serverError())
+        ->push(['epoch' => 1]),
+    ]);
+
+    expect(BillingoFacade::utils()->serverTime()->epoch)->toBe(1);
+
+    Sleep::assertSequence([Sleep::for(100)->milliseconds()]);
+});

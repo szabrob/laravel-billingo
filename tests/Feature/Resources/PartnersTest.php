@@ -116,3 +116,30 @@ it('updates a fetched partner without sending its id', function () {
         && $request['name'] === 'Teszt Kft. (renamed)'
         && ! array_key_exists('id', $request->data()));
 });
+
+it('reads the pagination of a list response', function (array $payload, array $expected) {
+    Http::fake(['*' => Http::response($payload)]);
+
+    $page = Billingo::partners()->list();
+
+    expect([$page->total, $page->perPage, $page->currentPage, $page->lastPage])->toBe($expected)
+        ->and($page->data->keys()->all())->toBe(range(0, $page->count() - 1));
+})->with([
+    'numeric strings and keyed data' => [
+        ['data' => ['5' => ['id' => 5, 'name' => 'A'], 'x' => ['id' => 6, 'name' => 'B']], 'total' => '30', 'per_page' => '25', 'current_page' => '1', 'last_page' => '2'],
+        [30, 25, 1, 2],
+    ],
+    'missing pagination' => [
+        ['data' => [['id' => 5, 'name' => 'A']]],
+        [1, 1, 1, 1],
+    ],
+]);
+
+it('starts lazy listing at the first page', function () {
+    Http::fake(['*' => Http::response(['data' => [], 'total' => 0, 'per_page' => 100, 'current_page' => 1, 'last_page' => 1])]);
+
+    Billingo::partners()->lazy()->all();
+
+    assertBillingoRequest('GET', 'partners?page=1&per_page=100');
+    Http::assertSentCount(1);
+});

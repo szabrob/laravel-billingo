@@ -22,7 +22,7 @@ it('resolves the client through the facade', function () {
     expect(BillingoFacade::getFacadeRoot())->toBe(app(Billingo::class));
 });
 
-it('publishes the config file', function () {
+it('publishes the config file', function (string $tag) {
     // Publish into a per-test directory: writing to the shared Testbench skeleton config
     // directory races with parallel test processes that load the configuration files.
     $configPath = sys_get_temp_dir().DIRECTORY_SEPARATOR.'laravel-billingo-'.bin2hex(random_bytes(8));
@@ -31,7 +31,7 @@ it('publishes the config file', function () {
     (new BillingoServiceProvider($this->app))->boot();
 
     try {
-        $this->artisan('vendor:publish', ['--tag' => 'laravel-billingo-config'])->assertSuccessful();
+        $this->artisan('vendor:publish', ['--tag' => $tag])->assertSuccessful();
 
         expect($configPath.DIRECTORY_SEPARATOR.'laravel-billingo.php')->toBeFile()
             ->and(File::get($configPath.DIRECTORY_SEPARATOR.'laravel-billingo.php'))
@@ -39,4 +39,4 @@ it('publishes the config file', function () {
     } finally {
         File::deleteDirectory($configPath);
     }
-});
+})->with(['laravel-billingo-config', 'laravel-billingo']);

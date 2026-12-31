@@ -78,6 +78,20 @@ it('does not reveal the api key when the client is dumped', function () {
         ->and(dumpToString($client))->toContain('********', 'https://api.billingo.hu/v3');
 });
 
+it('keeps the other properties in the print_r output', function () {
+    $client = new Billingo(apiKey: LEAK_TEST_API_KEY, baseUrl: 'https://billingo.example.test/v3');
+
+    expect(print_r($client, true))->toContain('https://billingo.example.test/v3', '********')
+        ->and(print_r($client->documents(), true))->toContain('https://billingo.example.test/v3', '********');
+});
+
+it('shows a missing api key in the debug output', function (?string $apiKey) {
+    $client = new Billingo(apiKey: $apiKey);
+
+    expect(print_r($client, true))->not->toContain('********')
+        ->and(print_r($client->documents(), true))->not->toContain('********');
+})->with(['null' => [null], 'empty string' => ['']]);
+
 it('refuses to serialize the client and its resources', function (string $value) {
     $client = BillingoFacade::withApiKey(LEAK_TEST_API_KEY);
 

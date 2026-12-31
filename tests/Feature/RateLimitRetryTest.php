@@ -84,3 +84,54 @@ it('does not retry other failed responses', function () {
     Http::assertSentCount(1);
     Sleep::assertNeverSlept();
 });
+
+it('retries when billingo asks to wait exactly the maximum delay', function () {
+    Http::fake(['*' => Http::sequence()
+        ->pushResponse(tooManyRequests('10'))
+        ->push(['epoch' => 1]),
+    ]);
+
+    expect(BillingoFacade::utils()->serverTime()->epoch)->toBe(1);
+
+    Sleep::assertSequence([Sleep::for(10)->seconds()]);
+});
+
+it('retries rate limited requests only as often as configured when transient errors are retried too', function () {
+    config()->set('laravel-billingo.transient_errors.retries', 1);
+    app()->forgetInstance(Billingo::class);
+    BillingoFacade::clearResolvedInstances();
+    Http::fake(['*' => tooManyRequests('1')]);
+
+    expect(fn () => BillingoFacade::utils()->serverTime())->toThrow(RateLimitException::class);
+
+    Http::assertSentCount(3);
+});
+
+it('retries at once when the retry-after header is negative', function () {
+    Http::fake(['*' => Http::sequence()
+        ->pushResponse(tooManyRequests('-5'))
+        ->push(['epoch' => 1]),
+    ]);
+
+    expect(BillingoFacade::utils()->serverTime()->epoch)->toBe(1);
+
+    Http::assertSentCount(2);
+    Sleep::assertSequence([Sleep::for(0)->milliseconds()]);
+});
+
+it('counts the default one second wait against the maximum delay', function (int $maxDelay, int $sent) {
+    config()->set('laravel-billingo.rate_limit.max_delay', $maxDelay);
+    app()->forgetInstance(Billingo::class);
+    BillingoFacade::clearResolvedInstances();
+    Http::fake(['*' => Http::sequence()
+        ->push(['error' => ['message' => 'Too many requests.']], 429)
+        ->push(['epoch' => 1]),
+    ]);
+
+    rescue(fn () => BillingoFacade::utils()->serverTime(), report: false);
+
+    Http::assertSentCount($sent);
+})->with([
+    'shorter maximum delay' => [0, 1],
+    'equal maximum delay' => [1, 2],
+]);

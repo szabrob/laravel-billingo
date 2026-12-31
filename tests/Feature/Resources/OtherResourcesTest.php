@@ -28,6 +28,10 @@ it('reads currency conversion rates', function () {
     $rate = Billingo::currencies()->conversionRate(Currency::EUR, Currency::HUF, CarbonImmutable::parse('2026-11-08'));
 
     assertBillingoRequest('GET', 'currencies?from=EUR&to=HUF&date=2026-11-08');
+
+    Billingo::currencies()->conversionRate(Currency::EUR, Currency::HUF);
+
+    assertBillingoRequest('GET', 'currencies?from=EUR&to=HUF');
     expect($rate->conversationRate)->toBe(395.5)
         ->and($rate->fromCurrency)->toBe(Currency::EUR);
 });
@@ -42,6 +46,10 @@ it('lists and creates document blocks', function () {
     Billingo::documentBlocks()->create(new CreateDocumentBlockData(name: 'Új tömb', prefix: 'NEW', type: DocumentBlockType::Invoice));
 
     assertBillingoRequest('GET', 'document-blocks?page=1&per_page=25&type=invoice');
+
+    Billingo::documentBlocks()->list();
+
+    assertBillingoRequest('GET', 'document-blocks?page=1&per_page=25');
     assertBillingoRequest('POST', 'document-blocks', ['name' => 'Új tömb', 'prefix' => 'NEW', 'type' => 'invoice']);
     expect($blocks->data->first()?->prefix)->toBe('INV')
         ->and(Billingo::documentBlocks()->lazy(DocumentBlockType::Invoice)->count())->toBe(1);
