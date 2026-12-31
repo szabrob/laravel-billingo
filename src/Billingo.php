@@ -6,6 +6,7 @@ namespace Szabrob\LaravelBillingo;
 
 use BackedEnum;
 use Closure;
+use Illuminate\Http\Client\PendingRequest;
 use Szabrob\LaravelBillingo\Resources\BankAccounts;
 use Szabrob\LaravelBillingo\Resources\Currencies;
 use Szabrob\LaravelBillingo\Resources\DocumentBlocks;
@@ -28,6 +29,13 @@ use Szabrob\LaravelBillingo\Support\UnknownEnumValues;
  */
 class Billingo
 {
+    /**
+     * Callbacks that customize every HTTP request of this client, in the order they were added.
+     *
+     * @var list<Closure(PendingRequest): mixed>
+     */
+    protected array $requestCallbacks = [];
+
     /**
      * @param  string|null  $apiKey  The Billingo API v3 key.
      * @param  string  $baseUrl  The Billingo API base URL.
@@ -68,6 +76,23 @@ class Billingo
     {
         $client = clone $this;
         $client->apiKey = $apiKey;
+
+        return $client;
+    }
+
+    /**
+     * Get a client instance that customizes every Billingo HTTP request with the callback, e.g. to use a proxy,
+     * add headers or Guzzle middleware. The configured client is not modified; callbacks of earlier calls are kept.
+     *
+     * The callback runs after the package configured the request (base URL, API key, timeout and retries), so it
+     * may change the timeout as well. Return nothing, or the request when calling methods that return a new one.
+     *
+     * @param  Closure(PendingRequest): mixed  $callback
+     */
+    public function withRequest(Closure $callback): static
+    {
+        $client = clone $this;
+        $client->requestCallbacks[] = $callback;
 
         return $client;
     }
@@ -140,6 +165,7 @@ class Billingo
             $this->maxRetryDelay,
             $this->transientErrorRetries,
             $this->transientErrorDelay,
+            $this->requestCallbacks,
         );
     }
 }

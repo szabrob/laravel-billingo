@@ -125,5 +125,6 @@ Unmatched Billingo requests get an empty `200` response; no API key is needed; q
 - do not pass snake_case arrays to resource methods; construct the Data objects instead
 - do not read `env('BILLINGO_API_KEY')` in application code; use config or `withApiKey()`
 - do not fake Billingo with raw `Http::fake()` URL patterns; use `Billingo::fake()`
+- do not build raw `Http::` requests to add a proxy, headers or middleware; use `Billingo::withRequest(fn (PendingRequest $request) => ...)`, or `$this->app->extend(Billingo::class, fn ($billingo) => $billingo->withRequest(...))` for every request, and do not call `retry()` in it
 - do not instantiate `Connector` or resource classes directly; go through the facade or the `Billingo` class (`new Billingo(apiKey: ..., timeout: ...)` with named arguments only when other settings are needed)
 - do not extend the package's Data, resource or exception classes (they are `final`), and do not rely on `@internal` classes or methods

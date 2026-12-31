@@ -214,6 +214,33 @@ $client->documentExports()->download($exportId);
 
 `Billingo::fake()` answers the requests of such clients too, as long as they use the configured `base_url`.
 
+### Customizing the HTTP requests
+
+Use `withRequest()` to customize the Laravel HTTP client request of every Billingo call, e.g. to use a proxy, add headers or Guzzle middleware. Like `withApiKey()`, it returns a new client and leaves the configured one unchanged:
+
+```php
+use Illuminate\Http\Client\PendingRequest;
+
+Billingo::withRequest(fn (PendingRequest $request) => $request->withOptions(['proxy' => 'http://proxy.internal:8080']))
+    ->documents()
+    ->list();
+```
+
+To customize every request of the configured client, extend its container binding, for example in the `register()` method of your `AppServiceProvider`. The callbacks are kept by `withApiKey()` and `Billingo::fake()`:
+
+```php
+use Illuminate\Http\Client\PendingRequest;
+use Szabrob\LaravelBillingo\Billingo;
+
+$this->app->extend(Billingo::class, fn (Billingo $billingo) => $billingo->withRequest(
+    fn (PendingRequest $request) => $request->withUserAgent(config('app.name')),
+));
+```
+
+- The callback runs after the package configured the request (base URL, API key, timeout and retries), so it can change the timeout too. Calling `retry()` replaces the package's [rate limit](#rate-limiting) and [transient error](#retrying-transient-errors) retries, so avoid it.
+- Return nothing, or the request when a method returns a new instance. Callbacks of several `withRequest()` calls run in the order they were added.
+- To change the HTTP requests of your whole application, Laravel's `Http::globalOptions()` and `Http::globalRequestMiddleware()` apply to Billingo requests as well.
+
 ### Error handling
 
 Failed requests, including network errors, throw a `Szabrob\LaravelBillingo\Exceptions\BillingoException` (the HTTP response is available as `$exception->response`). More specific subclasses are thrown for some cases:

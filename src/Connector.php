@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Szabrob\LaravelBillingo;
 
+use Closure;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
@@ -28,6 +29,8 @@ final class Connector
         private readonly int $maxRetryDelay = 10,
         private readonly int $transientErrorRetries = 0,
         private readonly int $transientErrorDelay = 500,
+        /** @var list<Closure(PendingRequest): mixed> */
+        private readonly array $requestCallbacks = [],
     ) {}
 
     /**
@@ -91,7 +94,7 @@ final class Connector
         $rateLimited = 0;
         $transient = 0;
 
-        return Http::baseUrl(rtrim($this->baseUrl, '/').'/')
+        $request = Http::baseUrl(rtrim($this->baseUrl, '/').'/')
             ->withHeaders(['X-API-KEY' => $this->apiKey])
             ->acceptJson()
             ->timeout($this->timeout)
@@ -119,6 +122,16 @@ final class Connector
                 },
                 throw: false,
             );
+
+        foreach ($this->requestCallbacks as $callback) {
+            $result = $callback($request);
+
+            if ($result instanceof PendingRequest) {
+                $request = $result;
+            }
+        }
+
+        return $request;
     }
 
     private function isRateLimited(Throwable $exception): bool

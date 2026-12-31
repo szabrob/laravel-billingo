@@ -47,6 +47,8 @@ final class BillingoFake extends Billingo
             transientErrorDelay: $billingo->transientErrorDelay,
         );
 
+        $this->requestCallbacks = $billingo->requestCallbacks;
+
         $this->stub($responses);
 
         Http::fake(fn (Request $request): ?PromiseInterface => $this->respond($request));

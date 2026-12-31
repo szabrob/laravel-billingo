@@ -8,6 +8,7 @@ All notable changes to `szabrob/laravel-billingo` are documented in this file. R
 
 - `Billingo::handleUnknownEnumValuesUsing()` registers a callback that is called with the data class, property, enum class and raw value when a Billingo response contains an enum value the package does not know; throw from it to fail on unknown values
 - Opt-in retries of `GET` requests that fail with a connection error or a server error (HTTP 5xx), with an exponential delay and `Retry-After` support: configure `transient_errors.retries` (`BILLINGO_TRANSIENT_ERROR_RETRIES`, default `0`) and `transient_errors.delay` (`BILLINGO_TRANSIENT_ERROR_DELAY`, default `500` ms), or the new `transientErrorRetries` and `transientErrorDelay` constructor parameters of `Billingo`. Requests that create or change data are never retried
+- `Billingo::withRequest()` returns a client that customizes every HTTP request with a callback (proxy, headers, Guzzle middleware, timeout); extend the container binding to apply it to the configured client. The callbacks are kept by `withApiKey()` and `Billingo::fake()`
 - `EmailType::BusinessExtra` and `SpendingItemData::$category`, added to the Billingo API spec 3.0.15
 
 ### Changed

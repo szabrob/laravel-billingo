@@ -10,6 +10,7 @@ use Szabrob\LaravelBillingo\Testing\BillingoFake;
 /**
  * @method static void handleUnknownEnumValuesUsing(\Closure|null $callback)
  * @method static \Szabrob\LaravelBillingo\Billingo withApiKey(string $apiKey)
+ * @method static \Szabrob\LaravelBillingo\Billingo withRequest(\Closure $callback)
  * @method static \Szabrob\LaravelBillingo\Resources\BankAccounts bankAccounts()
  * @method static \Szabrob\LaravelBillingo\Resources\Currencies currencies()
  * @method static \Szabrob\LaravelBillingo\Resources\DocumentBlocks documentBlocks()
