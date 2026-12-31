@@ -60,7 +60,7 @@ The command prints the organization's tax code, subscription expiry, enabled fea
 
 ## Usage
 
-Every Billingo API v3 resource is available through the `Billingo` facade (or by injecting `Szabrob\LaravelBillingo\Billingo`). Requests and responses use [`spatie/laravel-data`](https://spatie.be/docs/laravel-data) objects with camelCase properties, PHP enums and `CarbonImmutable` dates.
+The Billingo API v3 resources (except the bank sync preview, see below) are available through the `Billingo` facade (or by injecting `Szabrob\LaravelBillingo\Billingo`). Requests and responses use [`spatie/laravel-data`](https://spatie.be/docs/laravel-data) objects with camelCase properties, PHP enums and `CarbonImmutable` dates.
 
 ### Creating an invoice
 
@@ -171,6 +171,20 @@ Billingo::documents()
 | `products()` | `list`, `lazy`, `get`, `create`, `update`, `delete` |
 | `spendings()` | `list`, `lazy`, `get`, `create`, `update`, `delete` |
 | `utils()` | `checkTaxNumber`, `convertLegacyId`, `serverTime` |
+
+The bank sync endpoints (`/bank-sync/accounts`, `/bank-sync/transactions`) are not supported yet: Billingo marks them as a preview that is available on request and whose contract may change.
+
+Spendings can be filtered by several categories, currencies and payment methods at once:
+
+```php
+use Szabrob\LaravelBillingo\Data\Spendings\SpendingFilterData;
+use Szabrob\LaravelBillingo\Enums\SpendingCategory;
+
+Billingo::spendings()->lazy(new SpendingFilterData(
+    startDate: CarbonImmutable::parse('first day of last month'),
+    categories: [SpendingCategory::Overheads, SpendingCategory::Software],
+));
+```
 
 ### Using another API key
 

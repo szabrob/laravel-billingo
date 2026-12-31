@@ -16,7 +16,8 @@ use Szabrob\LaravelBillingo\Support\UnknownEnumValues;
 /**
  * Casts a list of raw values to backed enum cases and back, independent of the
  * host application's laravel-data iterable casting setting. Values that are not
- * part of the Billingo API spec are left out.
+ * part of the Billingo API spec are left out. With a separator, the values are
+ * transformed into a single string, as list query parameters of the Billingo API expect.
  *
  * @internal
  */
@@ -27,6 +28,7 @@ final class EnumListCast implements Cast, Transformer
      */
     public function __construct(
         private readonly string $enum,
+        private readonly ?string $separator = null,
     ) {}
 
     /**
@@ -62,6 +64,13 @@ final class EnumListCast implements Cast, Transformer
             return $value;
         }
 
-        return array_map(fn (mixed $item): mixed => $item instanceof BackedEnum ? $item->value : $item, $value);
+        $values = array_map(fn (mixed $item): mixed => $item instanceof BackedEnum ? $item->value : $item, $value);
+
+        if ($this->separator === null) {
+            return $values;
+        }
+
+        // An empty list means no filter, so it is left out of the query like an unset one.
+        return $values === [] ? null : implode($this->separator, array_map(strval(...), $values));
     }
 }

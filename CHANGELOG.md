@@ -7,11 +7,13 @@ All notable changes to `szabrob/laravel-billingo` are documented in this file. R
 ### Added
 
 - `Billingo::handleUnknownEnumValuesUsing()` registers a callback that is called with the data class, property, enum class and raw value when a Billingo response contains an enum value the package does not know; throw from it to fail on unknown values
+- `EmailType::BusinessExtra` and `SpendingItemData::$category`, added to the Billingo API spec 3.0.15
 
 ### Changed
 
 - **Breaking:** enum values that are not part of the Billingo API spec no longer throw `CannotCastEnum` when building response objects: nullable enum properties become `null` and unknown items of enum lists (e.g. `SubscriptionData::$features`) are left out, so new values introduced by Billingo do not break reading responses. Required enum properties still throw
 - **Breaking:** the optional filter is now the first parameter of every `list()` method, matching `documents()` and `spendings()` and the `lazy()` methods: `partners()->list(?string $query, int $page, int $perPage)`, `products()->list(?string $query, int $page, int $perPage)` and `documentBlocks()->list(?DocumentBlockType $type, int $page, int $perPage)`
+- **Breaking:** `SpendingFilterData` filters by several values, as the Billingo API allows: `$category`, `$currency` and `$paymentMethod` are replaced by the lists `$categories`, `$currencies` and `$paymentMethods`, sent comma-separated
 - **Breaking:** the Data classes, the specific exceptions (`ValidationException`, `RateLimitException`, `DocumentNotReadyException`, `ConnectionFailedException`) and the `CheckCommand` class are now `final`
 - The public API is defined in the new "Backward compatibility" README section; `Connector`, the casts, the resource and `PaginatedResponse` constructors, `BillingoFake::__construct()` and the exception factory methods are marked `@internal`
 
@@ -22,6 +24,7 @@ All notable changes to `szabrob/laravel-billingo` are documented in this file. R
 
 ### Documentation
 
+- The bank sync endpoints of the Billingo API are a preview and not supported yet
 - New "Amounts" README section: amounts stay `float`s as in the Billingo API; how to do arithmetic on them and pass Eloquent `decimal` values
 - Partners, products and bank accounts use the same Data class for requests and responses; a fetched object can be modified and passed to `update()`
 - Creating a `Billingo` client with the constructor for other settings, e.g. a longer timeout
@@ -30,6 +33,7 @@ All notable changes to `szabrob/laravel-billingo` are documented in this file. R
 
 - Code that caught `Spatie\LaravelData\Exceptions\CannotCastEnum` to detect unknown values should register `Billingo::handleUnknownEnumValuesUsing()` instead
 - Calls of `partners()->list()`, `products()->list()` or `documentBlocks()->list()` with positional arguments (e.g. `list(2, 50)`) must pass the filter first or use named arguments: `list(page: 2, perPage: 50)`
+- Replace `new SpendingFilterData(category: $category, currency: $currency, paymentMethod: $method)` with `new SpendingFilterData(categories: [$category], currencies: [$currency], paymentMethods: [$method])`
 - Classes extending a package Data class or exception must use composition instead, e.g. wrap or map the Data object in your own class
 
 ## [v0.3.0](https://github.com/szabrob/laravel-billingo/compare/v0.2.0...v0.3.0) - 2026-11-10

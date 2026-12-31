@@ -13,6 +13,7 @@ enum EmailType: string
     case BankCardExpiryReminder = 'bank_card_expiry_reminder';
     case BankCardNextCharge = 'bank_card_next_charge';
     case BobExpiry = 'bob_expiry';
+    case BusinessExtra = 'business_extra';
     case BusinessPlus = 'business_plus';
     case BuyApiLimit = 'buy_api_limit';
     case CannotRenewSubscription = 'cannot_renew_subscription';

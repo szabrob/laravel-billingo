@@ -45,7 +45,8 @@ Use this skill when a Laravel application needs to call the Billingo API v3 thro
 ### 4. Handle lists and errors
 
 - `list()` returns `Szabrob\LaravelBillingo\Support\PaginatedResponse` (`data`, `total`, `perPage`, `currentPage`, `lastPage`, `hasMorePages()`); `lazy()` iterates all pages; both take the optional filter first (`?string $query` for partners/products, `?DocumentBlockType $type`, or `DocumentFilterData`/`SpendingFilterData`), then `page`/`perPage`; prefer named arguments
-- document/spending filters: `DocumentFilterData`, `SpendingFilterData`
+- document/spending filters: `DocumentFilterData`, `SpendingFilterData` (its `categories`, `currencies` and `paymentMethods` are lists of enums)
+- the bank sync endpoints (Billingo preview) are not supported; do not call them with raw `Http::` requests expecting package support
 - HTTP 429 responses are retried automatically (default 2 retries, honoring `Retry-After` up to `rate_limit.max_delay` seconds); a `RateLimitException` is thrown only after that
 - catch `Szabrob\LaravelBillingo\Exceptions\BillingoException`; subclasses: `ValidationException` (`errors()`), `RateLimitException` (`retryAfter()`), `DocumentNotReadyException` (PDF not generated yet), `ConnectionFailedException` (network error or timeout; `response` is `null`)
 

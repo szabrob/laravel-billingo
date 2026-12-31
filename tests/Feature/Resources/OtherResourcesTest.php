@@ -87,7 +87,7 @@ it('reads product inventory and organization data', function () {
 });
 
 it('manages spendings', function () {
-    $spending = ['id' => 4, 'category' => 'software', 'currency' => 'HUF', 'total_gross' => 12700, 'fulfillment_date' => '2026-11-01', 'payment_method' => 'bankcard', 'partner' => ['id' => 1, 'name' => 'Szállító Kft.'], 'items' => []];
+    $spending = ['id' => 4, 'category' => 'software', 'currency' => 'HUF', 'total_gross' => 12700, 'fulfillment_date' => '2026-11-01', 'payment_method' => 'bankcard', 'partner' => ['id' => 1, 'name' => 'Szállító Kft.'], 'items' => [['name' => 'Licenc', 'quantity' => 1, 'category' => 'software']]];
     Http::fake([
         'api.billingo.hu/v3/spendings?*' => Http::response(['data' => [$spending], 'total' => 1, 'per_page' => 25, 'current_page' => 1, 'last_page' => 1]),
         'api.billingo.hu/v3/spendings' => Http::response($spending, 201),
@@ -107,11 +107,11 @@ it('manages spendings', function () {
         dueDate: CarbonImmutable::parse('2026-11-09'),
     );
 
-    $page = Billingo::spendings()->list(new SpendingFilterData(query: 'Szállító', paymentStatus: SpendingPaymentStatus::Paid, category: SpendingCategory::Software));
+    $page = Billingo::spendings()->list(new SpendingFilterData(query: 'Szállító', paymentStatus: SpendingPaymentStatus::Paid, categories: [SpendingCategory::Software]));
 
     expect($page->data->first()?->partner?->name)->toBe('Szállító Kft.')
         ->and(Billingo::spendings()->create($save)->category)->toBe(SpendingCategory::Software)
-        ->and(Billingo::spendings()->get(4)->id)->toBe(4)
+        ->and(Billingo::spendings()->get(4)->items[0]->category ?? null)->toBe(SpendingCategory::Software)
         ->and(Billingo::spendings()->update(4, $save)->totalGross)->toBe(12700.0)
         ->and(Billingo::spendings()->lazy()->count())->toBe(1);
     Billingo::spendings()->delete(4);
@@ -132,6 +132,20 @@ it('manages spendings', function () {
         'conversion_rate' => 1.0,
     ]);
     assertBillingoRequest('DELETE', 'spendings/4');
+});
+
+it('filters spendings by several categories, currencies and payment methods', function () {
+    Http::fake(['*' => Http::response(['data' => [], 'total' => 0, 'per_page' => 25, 'current_page' => 1, 'last_page' => 1])]);
+
+    Billingo::spendings()->list(new SpendingFilterData(
+        categories: [SpendingCategory::Overheads, SpendingCategory::Software],
+        currencies: [Currency::HUF, Currency::EUR],
+        paymentMethods: [PaymentMethod::Cash, PaymentMethod::Bankcard],
+    ));
+    Billingo::spendings()->list(new SpendingFilterData(categories: []));
+
+    assertBillingoRequest('GET', 'spendings?categories=overheads%2Csoftware&currencies=HUF%2CEUR&payment_methods=cash%2Cbankcard&page=1&per_page=25');
+    assertBillingoRequest('GET', 'spendings?page=1&per_page=25');
 });
 
 it('calls the utility endpoints', function () {

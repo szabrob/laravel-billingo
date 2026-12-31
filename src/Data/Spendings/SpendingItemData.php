@@ -7,6 +7,7 @@ namespace Szabrob\LaravelBillingo\Data\Spendings;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Szabrob\LaravelBillingo\Data\BillingoData;
+use Szabrob\LaravelBillingo\Enums\SpendingCategory;
 
 #[MapName(SnakeCaseMapper::class)]
 final class SpendingItemData extends BillingoData
@@ -25,5 +26,6 @@ final class SpendingItemData extends BillingoData
         public ?float $vatAmountLocal = null,
         public ?float $grossPrice = null,
         public ?float $grossPriceLocal = null,
+        public ?SpendingCategory $category = null,
     ) {}
 }

@@ -9,6 +9,7 @@ use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Szabrob\LaravelBillingo\Casts\DateCast;
+use Szabrob\LaravelBillingo\Casts\EnumListCast;
 use Szabrob\LaravelBillingo\Data\BillingoData;
 use Szabrob\LaravelBillingo\Enums\Currency;
 use Szabrob\LaravelBillingo\Enums\PaymentMethod;
@@ -23,6 +24,11 @@ use Szabrob\LaravelBillingo\Enums\SpendingSource;
 #[MapName(SnakeCaseMapper::class)]
 final class SpendingFilterData extends BillingoData
 {
+    /**
+     * @param  list<SpendingCategory>|null  $categories
+     * @param  list<Currency>|null  $currencies
+     * @param  list<PaymentMethod>|null  $paymentMethods
+     */
     public function __construct(
         #[MapName('q')]
         public ?string $query = null,
@@ -33,11 +39,11 @@ final class SpendingFilterData extends BillingoData
         public ?CarbonImmutable $endDate = null,
         public ?SpendingPaymentStatus $paymentStatus = null,
         public ?SpendingSource $spendingType = null,
-        #[MapName('categories')]
-        public ?SpendingCategory $category = null,
-        #[MapName('currencies')]
-        public ?Currency $currency = null,
-        #[MapName('payment_methods')]
-        public ?PaymentMethod $paymentMethod = null,
+        #[WithCastAndTransformer(EnumListCast::class, SpendingCategory::class, separator: ',')]
+        public ?array $categories = null,
+        #[WithCastAndTransformer(EnumListCast::class, Currency::class, separator: ',')]
+        public ?array $currencies = null,
+        #[WithCastAndTransformer(EnumListCast::class, PaymentMethod::class, separator: ',')]
+        public ?array $paymentMethods = null,
     ) {}
 }
