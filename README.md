@@ -309,6 +309,39 @@ The first retry waits `delay` milliseconds and every further one twice as long (
 - A timeout is retried too, and every retry can wait up to `timeout` seconds again: with the defaults, 2 retries can make a slow request take over 90 seconds. Keep the retries low, or lower `timeout`, in web requests.
 - Client errors (HTTP 4xx other than 429) are never retried.
 
+### Logging and monitoring
+
+Billingo requests are sent with Laravel's HTTP client, so its `RequestSending`, `ResponseReceived` and `ConnectionFailed` events are dispatched for every attempt, including the [retries](#rate-limiting). Tell Billingo requests apart by the configured base URL, for example to log them on a separate channel:
+
+```php
+use Illuminate\Http\Client\Events\ResponseReceived;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
+
+Event::listen(function (ResponseReceived $event) {
+    if (! str_starts_with($event->request->url(), config('laravel-billingo.base_url'))) {
+        return;
+    }
+
+    Log::channel('billingo')->info('Billingo request', [
+        'method' => $event->request->method(),
+        'url' => $event->request->url(),
+        'status' => $event->response->status(),
+        'seconds' => $event->response->handlerStats()['total_time'] ?? null,
+    ]);
+});
+```
+
+- Do not log the request headers: the `X-API-KEY` header holds your API key. Request and response bodies hold your partners' names, addresses, e-mail addresses and tax numbers, so log them only where that is allowed.
+- [Telescope](https://laravel.com/docs/telescope) records Billingo requests in its HTTP Client tab, **including the `X-API-KEY` header**, because it only hides the `authorization` header by default. Hide it in your `TelescopeServiceProvider`, outside the `local` environment check of `hideSensitiveRequestDetails()` so it is hidden locally as well:
+
+  ```php
+  Telescope::hideRequestHeaders(['x-api-key']);
+  ```
+
+- [Pulse](https://laravel.com/docs/pulse) lists slow Billingo requests on its slow outgoing requests card. Group them by endpoint with the `groups` option of the `SlowOutgoingRequests` recorder, e.g. `'#^https://api\.billingo\.hu/v3/(.*?)/\d+#' => 'billingo: \1/*'`.
+- Failed requests throw a [`BillingoException`](#error-handling), which Laravel reports like any other exception. Its message describes the error (a `ValidationException` lists the failed fields), and the response is available on `$exception->response`.
+
 ### Testing
 
 Call `Billingo::fake()` in your tests to answer Billingo API requests with fake responses and assert what was sent. Responses are keyed by the endpoint relative to the base URL, optionally prefixed with the HTTP method; `*` is a wildcard and the first matching key wins:
