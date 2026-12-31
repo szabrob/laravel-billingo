@@ -31,6 +31,12 @@ final class BillingoFake extends Billingo
     private array $responses = [];
 
     /**
+     * The fake that answers the requests. Clients created from it with withApiKey() or withRequest()
+     * are clones that share its responses, because the HTTP fake is bound to this instance.
+     */
+    private BillingoFake $root;
+
+    /**
      * @internal Use Billingo::fake() to create a fake.
      *
      * @param  array<string, mixed>  $responses
@@ -49,6 +55,7 @@ final class BillingoFake extends Billingo
 
         $this->requestCallbacks = $billingo->requestCallbacks;
 
+        $this->root = $this;
         $this->stub($responses);
 
         Http::fake(fn (Request $request): ?PromiseInterface => $this->respond($request));
@@ -61,7 +68,7 @@ final class BillingoFake extends Billingo
      */
     public function stub(array $responses): self
     {
-        $this->responses = $responses + $this->responses;
+        $this->root->responses = $responses + $this->root->responses;
 
         return $this;
     }

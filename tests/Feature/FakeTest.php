@@ -126,6 +126,38 @@ it('fakes clients created with another api key', function () {
     BillingoFacade::assertSent('GET utils/time', fn (Request $request): bool => $request->hasHeader('X-API-KEY', 'other-key'));
 });
 
+it('fakes clients that were created with another api key before faking', function () {
+    $tenant = BillingoFacade::withApiKey('tenant-key');
+
+    BillingoFacade::fake(['utils/time' => ['epoch' => 9]]);
+
+    expect($tenant->utils()->serverTime()->epoch)->toBe(9);
+
+    BillingoFacade::assertSent('GET utils/time', fn (Request $request): bool => $request->hasHeader('X-API-KEY', 'tenant-key'));
+});
+
+it('tells the requests of several api keys apart', function () {
+    BillingoFacade::fake(['partners/*' => ['id' => 1, 'name' => 'Teszt Kft.']]);
+
+    BillingoFacade::withApiKey('first-key')->partners()->get(1);
+    BillingoFacade::withApiKey('second-key')->partners()->get(1);
+    BillingoFacade::withApiKey('second-key')->partners()->delete(1);
+
+    BillingoFacade::assertSentCount(3);
+    BillingoFacade::assertSent('GET partners/1', fn (Request $request): bool => $request->hasHeader('X-API-KEY', 'first-key'));
+    BillingoFacade::assertNotSent('DELETE partners/1', fn (Request $request): bool => $request->hasHeader('X-API-KEY', 'first-key'));
+    expect(BillingoFacade::recorded(fn (Request $request): bool => $request->hasHeader('X-API-KEY', 'second-key')))->toHaveCount(2);
+});
+
+it('uses the responses stubbed on a client created with another api key', function () {
+    $tenant = BillingoFacade::fake()->withApiKey('tenant-key');
+
+    $tenant->stub(['utils/time' => ['epoch' => 5]]);
+
+    expect($tenant->utils()->serverTime()->epoch)->toBe(5)
+        ->and(BillingoFacade::utils()->serverTime()->epoch)->toBe(5);
+});
+
 it('fakes clients created with the constructor that use the configured base url', function () {
     BillingoFacade::fake(['utils/time' => ['epoch' => 9]]);
 

@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use Illuminate\Http\Client\Events\ResponseReceived;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
 use Szabrob\LaravelBillingo\Billingo;
@@ -12,6 +14,7 @@ use Szabrob\LaravelBillingo\Enums\Country;
 use Szabrob\LaravelBillingo\Enums\DocumentBlockType;
 use Szabrob\LaravelBillingo\Enums\PartnerTaxType;
 use Szabrob\LaravelBillingo\Facades\Billingo as BillingoFacade;
+use Szabrob\LaravelBillingo\Tests\Support\ResponseFixtures;
 use Szabrob\LaravelBillingo\Tests\TestCase;
 
 uses(TestCase::class)->in(__DIR__);
@@ -67,6 +70,11 @@ function sandbox(): void
 
     app()->forgetInstance(Billingo::class);
     BillingoFacade::clearResolvedInstances();
+
+    // Save anonymized responses as fixtures for tests/Unit/ResponseFixturesTest.php.
+    if (getenv('BILLINGO_RECORD_FIXTURES') === 'true') {
+        Event::listen(fn (ResponseReceived $event) => ResponseFixtures::record($event->request, $event->response, config()->string('laravel-billingo.base_url')));
+    }
 
     // Fail on enum values missing from the package, so changes in the Billingo API are noticed.
     Billingo::handleUnknownEnumValuesUsing(function (string $dataClass, string $property, string $enum, mixed $value): never {

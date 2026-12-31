@@ -124,7 +124,7 @@ Unmatched Billingo requests get an empty `200` response; no API key is needed; q
 - do not call the Billingo API with raw `Http::` requests when a resource method exists
 - do not pass snake_case arrays to resource methods; construct the Data objects instead
 - do not read `env('BILLINGO_API_KEY')` in application code; use config or `withApiKey()`
-- do not fake Billingo with raw `Http::fake()` URL patterns; use `Billingo::fake()`
+- do not fake Billingo with raw `Http::fake()` URL patterns; use `Billingo::fake()` (it also fakes clients created with `withApiKey()`, before or after faking; assert per account with `fn (Request $request) => $request->hasHeader('X-API-KEY', $key)`)
 - to log or monitor Billingo calls, listen to Laravel's `ResponseReceived` / `ConnectionFailed` HTTP client events and filter by `config('laravel-billingo.base_url')`; never log the `X-API-KEY` header (the package hides it from Telescope automatically)
 - do not store the `Billingo` client or a resource in a queued job property or the cache (serializing them throws, because they hold the API key); resolve the client in `handle()`
 - do not build raw `Http::` requests to add a proxy, headers or middleware; use `Billingo::withRequest(fn (PendingRequest $request) => ...)`, or `$this->app->extend(Billingo::class, fn ($billingo) => $billingo->withRequest(...))` for every request, and do not call `retry()` in it

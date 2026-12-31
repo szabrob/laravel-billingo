@@ -26,6 +26,7 @@ All notable changes to `szabrob/laravel-billingo` are documented in this file. R
 - The `id` of a fetched `PartnerData`, `ProductData` or `BankAccountData` is no longer sent in the payload when the object is passed to `update()`, `create()` or `guess()`, because it is read-only in the Billingo API
 - The API key was shown by `dump()`, `dd()`, `var_dump()` and `print_r()` of the client and the resources; it is masked now, and marked `#[\SensitiveParameter]` to keep it out of stack traces
 - The response of a `BillingoException` held the sent request with the `X-API-KEY` header in its transfer stats; they are removed, so `$exception->response->effectiveUri()` and `handlerStats()` are empty
+- `stub()` on a client created from a fake with `withApiKey()` or `withRequest()` had no effect; the responses are now shared by the fake and the clients created from it
 - `documents()->publicUrl()` throws a `BillingoException` instead of returning an empty string when Billingo returns no link
 
 ### Documentation
@@ -36,6 +37,10 @@ All notable changes to `szabrob/laravel-billingo` are documented in this file. R
 - New "Amounts" README section: amounts stay `float`s as in the Billingo API; how to do arithmetic on them and pass Eloquent `decimal` values
 - Partners, products and bank accounts use the same Data class for requests and responses; a fetched object can be modified and passed to `update()`
 - Creating a `Billingo` client with the constructor for other settings, e.g. a longer timeout
+
+### Maintenance
+
+- Response fixtures can be recorded from a Billingo test account with `BILLINGO_RECORD_FIXTURES=true composer test:integration`; `tests/Unit/ResponseFixturesTest.php` checks that the Data classes model every recorded field, see `.github/CONTRIBUTING.md`
 
 ### Upgrading from v0.3.0
 

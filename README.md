@@ -377,6 +377,11 @@ Billingo::assertNothingSent();
 - The query string is ignored when matching, so `'documents'` matches every page of `documents()->list()` and `lazy()`.
 - The real resources and Laravel's HTTP client are still used, so payload serialization and error handling behave as in production. No API key is needed, and only requests to the configured `base_url` are faked; `Http::preventStrayRequests()` keeps working for other hosts.
 - Calling `Billingo::fake()` again adds responses that take priority over the earlier ones.
+- Clients created with `withApiKey()` or `withRequest()` are faked too, also when they were created before `Billingo::fake()` was called, and `stub()` on them adds responses for every client. Tell the requests of several Billingo accounts apart by their API key:
+
+  ```php
+  Billingo::assertSent('POST documents', fn (Request $request) => $request->hasHeader('X-API-KEY', $company->billingo_api_key));
+  ```
 
 ## Common workflows
 

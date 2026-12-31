@@ -62,6 +62,17 @@ BILLINGO_SANDBOX_API_KEY=your-test-account-key BILLINGO_SANDBOX_ISSUE_DOCUMENTS=
 | `BILLINGO_SANDBOX_ISSUE_DOCUMENTS` | Set to `true` to issue invoices, proformas and receipts |
 | `BILLINGO_SANDBOX_EMAIL` | Optional; the e-mail sending test sends an invoice to this address |
 | `BILLINGO_SANDBOX_BASE_URL` | Optional; defaults to `https://api.billingo.hu/v3` |
+| `BILLINGO_RECORD_FIXTURES` | Set to `true` to record the responses as fixtures, see below |
+
+### Recording response fixtures
+
+`tests/Unit/ResponseFixturesTest.php` checks recorded Billingo responses in the regular test suite: every fixture in `tests/Fixtures/responses` must map to its Data class without unknown enum values, and the Data class must model every field of the response. Record or refresh them from the test account:
+
+```bash
+BILLINGO_SANDBOX_API_KEY=your-test-account-key BILLINGO_SANDBOX_ISSUE_DOCUMENTS=true BILLINGO_RECORD_FIXTURES=true composer test:integration
+```
+
+One sample per endpoint is saved (the first item of lists), see `tests/Support/ResponseFixtures.php` for the recorded endpoints. Names, e-mail addresses, phone numbers, tax numbers, bank account numbers, addresses, comments, invoice numbers and public URLs are replaced with placeholders, and IDs and dates with fixed values, so a re-recording only differs where Billingo changed its responses. **Review the diff before committing it**: the anonymization works by field name, so a new field holding personal data would be kept.
 
 On GitHub, run the **integration** workflow manually (Actions → integration → Run workflow) after adding the `BILLINGO_SANDBOX_API_KEY` repository secret and, optionally, the `BILLINGO_SANDBOX_EMAIL` repository variable.
 
