@@ -68,6 +68,28 @@ it('creates, reads, updates, lists and deletes a partner', function () {
     expect(fn () => Billingo::partners()->get($id))->toThrow(BillingoException::class);
 });
 
+it('guesses a partner, creating it when it is not found', function () {
+    $partner = new PartnerData(
+        name: sandboxName('guessed'),
+        address: new AddressData(countryCode: Country::HU, postCode: '1111', city: 'Budapest', address: 'Teszt utca 1.'),
+        emails: [],
+        taxType: PartnerTaxType::NoTaxNumber,
+    );
+    $id = null;
+
+    try {
+        $id = Billingo::partners()->guess($partner)->id;
+
+        expect($id)->toBeInt()
+            ->and(Billingo::partners()->get((int) $id)->name)->toBe($partner->name)
+            ->and(Billingo::partners()->guess($partner)->id)->toBe($id);
+    } finally {
+        if ($id !== null) {
+            Billingo::partners()->delete($id);
+        }
+    }
+});
+
 it('updates a fetched and modified partner', function () {
     $id = (int) sandboxPartner()->id;
 

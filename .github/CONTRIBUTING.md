@@ -44,13 +44,13 @@ composer test
 
 ## Integration Tests
 
-`tests/Integration` calls the real Billingo API. These tests are not part of `composer test` and are skipped unless an API key is set. Use a **dedicated Billingo test account**, never a production account: the tests create and delete partners, products, spendings and drafts.
+`tests/Integration` calls the real Billingo API. These tests are not part of `composer test` and are skipped unless an API key is set. Use a **dedicated Billingo test account**, never a production account: the tests create and delete partners, products, bank accounts, spendings and drafts.
 
 ```bash
 BILLINGO_SANDBOX_API_KEY=your-test-account-key composer test:integration
 ```
 
-Tests that issue real documents (invoices, proformas, modification invoices and receipts) only run when you opt in, and only if the account has no NAV connection. Issued documents cannot be deleted, so the tests cancel them afterwards:
+Tests that issue real documents (invoices, proformas, modification invoices and receipts) only run when you opt in, and only if the account has no NAV connection. Issued documents cannot be deleted, so the tests cancel them afterwards (proformas are archived):
 
 ```bash
 BILLINGO_SANDBOX_API_KEY=your-test-account-key BILLINGO_SANDBOX_ISSUE_DOCUMENTS=true composer test:integration

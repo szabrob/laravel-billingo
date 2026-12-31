@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Szabrob\LaravelBillingo\Data\Spendings\SaveSpendingData;
+use Szabrob\LaravelBillingo\Data\Spendings\SpendingFilterData;
 use Szabrob\LaravelBillingo\Enums\Currency;
 use Szabrob\LaravelBillingo\Enums\PaymentMethod;
 use Szabrob\LaravelBillingo\Enums\SpendingCategory;
@@ -48,6 +49,11 @@ it('creates, reads, updates and deletes a spending', function () {
         $updated = Billingo::spendings()->update($id, sandboxSpending($comment.' updated'));
 
         expect($updated->comment)->toBe($comment.' updated');
+
+        $filter = new SpendingFilterData(query: (string) $updated->invoiceNumber, categories: [SpendingCategory::Other], currencies: [Currency::HUF]);
+
+        expect(Billingo::spendings()->list($filter)->data->pluck('id')->all())->toContain($id)
+            ->and(Billingo::spendings()->lazy($filter)->pluck('id')->all())->toContain($id);
     } finally {
         Billingo::spendings()->delete($id);
     }

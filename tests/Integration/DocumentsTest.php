@@ -12,6 +12,7 @@ use Szabrob\LaravelBillingo\Data\Documents\CustomItemData;
 use Szabrob\LaravelBillingo\Data\Documents\DocumentData;
 use Szabrob\LaravelBillingo\Data\Documents\DocumentFilterData;
 use Szabrob\LaravelBillingo\Data\Documents\DocumentRemindersData;
+use Szabrob\LaravelBillingo\Data\Documents\OnlineSzamlaStatusData;
 use Szabrob\LaravelBillingo\Data\Documents\PaymentData;
 use Szabrob\LaravelBillingo\Data\Documents\ReceiptCustomItemData;
 use Szabrob\LaravelBillingo\Enums\Currency;
@@ -90,6 +91,57 @@ it('saves, copies and deletes draft documents', function () {
     }
 });
 
+it('turns a draft into an invoice', function () {
+    sandboxIssuingDocuments();
+    $partner = sandboxPartner();
+    $draft = $invoice = null;
+
+    try {
+        $draft = Billingo::documents()->create(sandboxDocument((int) $partner->id, DocumentInsertType::Draft));
+        $invoice = Billingo::documents()->createFromDraft((int) $draft->id, sandboxDocument((int) $partner->id, DocumentInsertType::Invoice));
+        $draft = null;
+
+        expect($invoice->type)->toBe(DocumentType::Invoice)
+            ->and($invoice->invoiceNumber)->toBeString()->not->toBeEmpty()
+            ->and($invoice->grossTotal)->toEqual(25400);
+    } finally {
+        sandboxCancel($invoice);
+        rescue(fn () => $draft?->id !== null ? Billingo::documents()->delete((int) $draft->id) : null, report: false);
+        sandboxDeletePartner($partner->id);
+    }
+});
+
+it('archives a proforma', function () {
+    sandboxIssuingDocuments();
+    $partner = sandboxPartner();
+
+    try {
+        $proforma = Billingo::documents()->create(sandboxDocument((int) $partner->id, DocumentInsertType::Proforma));
+
+        Billingo::documents()->archive((int) $proforma->id);
+
+        expect(Billingo::documents()->get((int) $proforma->id)->type)->toBe(DocumentType::Proforma);
+    } finally {
+        sandboxDeletePartner($partner->id);
+    }
+});
+
+it('reads the nav status of an invoice', function () {
+    sandbox();
+
+    if (Billingo::organization()->get()->hasNavConnection !== true) {
+        $this->markTestSkipped('Reading the NAV status needs a NAV connection, which Billingo test accounts do not have.');
+    }
+
+    $invoice = Billingo::documents()->list(new DocumentFilterData(type: DocumentType::Invoice), perPage: 1)->data->first();
+
+    if ($invoice?->id === null) {
+        $this->markTestSkipped('The Billingo account has no invoice.');
+    }
+
+    expect(Billingo::documents()->onlineSzamlaStatus($invoice->id))->toBeInstanceOf(OnlineSzamlaStatusData::class);
+});
+
 it('saves a document without the optional electronic field', function () {
     sandbox();
     $partner = sandboxPartner();
@@ -125,6 +177,7 @@ it('issues an invoice and manages its payments, pdf and cancellation', function 
         // Lookups
         expect(Billingo::documents()->findByVendorId($vendorId)->id)->toBe($id)
             ->and(Billingo::documents()->list(new DocumentFilterData(partnerId: $partner->id))->data->pluck('id')->all())->toContain($id)
+            ->and(Billingo::documents()->lazy(new DocumentFilterData(partnerId: $partner->id, type: DocumentType::Invoice))->pluck('id')->all())->toBe([$id])
             ->and(Billingo::documents()->publicUrl($id))->toStartWith('https://')
             ->and(Billingo::documents()->reminders($id))->toBeInstanceOf(DocumentRemindersData::class);
 
@@ -246,5 +299,34 @@ it('issues, prints and cancels a receipt', function () {
             ->and(Billingo::documents()->posPrint((int) $receipt->id, size: 80))->not->toBeEmpty();
     } finally {
         sandboxCancel($receipt);
+    }
+});
+
+it('turns a receipt draft into a receipt', function () {
+    sandboxIssuingDocuments();
+    $draft = $receipt = null;
+    $data = fn (DocumentType $type): CreateReceiptData => new CreateReceiptData(
+        blockId: sandboxBlockId(DocumentBlockType::Receipt),
+        type: $type,
+        paymentMethod: PaymentMethod::Cash,
+        currency: Currency::HUF,
+        items: [
+            new ReceiptCustomItemData(unitPrice: 1270, vat: ReceiptVat::Percent27, name: 'Integration test', quantity: 1, unit: 'db'),
+        ],
+    );
+
+    try {
+        $draft = Billingo::documents()->createReceipt($data(DocumentType::Draft));
+
+        expect($draft->type)->toBe(DocumentType::Draft);
+
+        $receipt = Billingo::documents()->createReceiptFromDraft((int) $draft->id, $data(DocumentType::Receipt));
+        $draft = null;
+
+        expect($receipt->type)->toBe(DocumentType::Receipt)
+            ->and($receipt->grossTotal)->toEqual(1270);
+    } finally {
+        sandboxCancel($receipt);
+        rescue(fn () => $draft?->id !== null ? Billingo::documents()->delete((int) $draft->id) : null, report: false);
     }
 });

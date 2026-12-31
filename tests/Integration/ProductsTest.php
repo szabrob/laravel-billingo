@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use Szabrob\LaravelBillingo\Data\Inventory\ProductQuantityData;
 use Szabrob\LaravelBillingo\Data\Products\ProductData;
 use Szabrob\LaravelBillingo\Enums\Currency;
+use Szabrob\LaravelBillingo\Enums\Feature;
 use Szabrob\LaravelBillingo\Enums\Vat;
 use Szabrob\LaravelBillingo\Exceptions\BillingoException;
 use Szabrob\LaravelBillingo\Facades\Billingo;
@@ -43,12 +45,29 @@ it('creates, reads, updates, lists and deletes a product', function () {
 
         $ids = Billingo::products()->lazy(query: $name)->map(fn (ProductData $found): ?int => $found->id);
 
-        expect($ids->all())->toContain($id);
+        expect($ids->all())->toContain($id)
+            ->and(Billingo::products()->list(query: $name)->data->pluck('id')->all())->toContain($id);
     } finally {
         Billingo::products()->delete($id);
     }
 
     expect(fn () => Billingo::products()->get($id))->toThrow(BillingoException::class);
+});
+
+it('reads the stock of a product', function () {
+    $features = Billingo::organization()->get()->subscription?->features ?? [];
+
+    if (! in_array(Feature::Inventory, $features, true)) {
+        $this->markTestSkipped('The Billingo test account has no inventory subscription.');
+    }
+
+    $id = (int) Billingo::products()->create(new ProductData(name: sandboxName('product'), currency: Currency::HUF, vat: Vat::Percent27, unit: 'db', netUnitPrice: 1000))->id;
+
+    try {
+        expect(Billingo::inventory()->productQuantity($id))->toBeInstanceOf(ProductQuantityData::class);
+    } finally {
+        Billingo::products()->delete($id);
+    }
 });
 
 it('updates a fetched and modified product', function () {

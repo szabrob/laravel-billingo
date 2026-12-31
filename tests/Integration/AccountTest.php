@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Szabrob\LaravelBillingo\Enums\Currency;
+use Szabrob\LaravelBillingo\Enums\DocumentBlockType;
 use Szabrob\LaravelBillingo\Enums\TaxNumberCheckResult;
 use Szabrob\LaravelBillingo\Facades\Billingo;
 
@@ -45,5 +46,10 @@ it('checks a tax number', function () {
 
 it('lists the document blocks and bank accounts', function () {
     expect(Billingo::documentBlocks()->lazy()->all())->each(fn ($block) => $block->id->toBeInt())
-        ->and(Billingo::bankAccounts()->lazy()->all())->each(fn ($account) => $account->id->toBeInt());
+        ->and(Billingo::bankAccounts()->lazy()->all())->each(fn ($account) => $account->id->toBeInt())
+        ->and(Billingo::documentBlocks()->list(DocumentBlockType::Invoice, perPage: 100)->data->all())->each(fn ($block) => $block->type->toBe(DocumentBlockType::Invoice));
 });
+
+// Not covered, because they cannot be cleaned up or need data the test account does not have:
+// documentBlocks()->create() (Billingo has no endpoint to delete a document block) and
+// utils()->convertLegacyId() (needs an ID from the retired API v2).
